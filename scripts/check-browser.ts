@@ -53,7 +53,7 @@ for (const [menu, language, path, locale] of [
     lang: locale,
     theme: true,
   });
-  const { messages } = browser<{ messages: { text: string }[] }>(
+  const { entries: messages } = browser<{ entries: { text: string }[] }>(
     'console',
     '--page',
     page,
