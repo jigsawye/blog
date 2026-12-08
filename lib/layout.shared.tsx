@@ -11,8 +11,7 @@ export const translations = i18n
     'zh-TW': {
       displayName: '繁體中文',
       'Choose a language(language switcher)': '選擇語言',
-      'Choose a language(language switcher)(aria-label)': '選擇語言',
-      'Toggle Menu(mobile menu)(aria-label)': '切換選單',
+      'Toggle Menu(home layout header)(aria-label)': '切換選單',
       'Toggle Theme(theme switcher)(aria-label)': '切換主題',
       'Light(theme switcher)(aria-label)': '淺色',
       'Dark(theme switcher)(aria-label)': '深色',
@@ -26,8 +25,9 @@ export const translations = i18n
       'Copied Anchor Link(heading anchor)(aria-label)': '已複製章節連結',
       'Image Viewer(image zoom)(aria-label)': '圖片檢視器',
       'Close(image zoom)(aria-label)': '關閉圖片',
-      'Previous Image(image zoom)(aria-label)': '上一張圖片',
-      'Next Image(image zoom)(aria-label)': '下一張圖片',
+      'Zoom In(image zoom)(aria-label)': '放大圖片',
+      'Zoom Out(image zoom)(aria-label)': '縮小圖片',
+      'Skip to Content(skip link)': '跳到內容',
     },
   });
 
