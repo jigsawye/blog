@@ -13,8 +13,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Loc
   return createLocalizedMetadata(lang, '/blog', {
     title: text.blog,
     description: text.blogDescription,
-    openGraph: { images: `/og/${lang}/home` },
-    twitter: { images: `/og/${lang}/home` },
+    openGraph: { images: `/og/${lang}/blog` },
+    twitter: { images: `/og/${lang}/blog` },
   });
 }
 
