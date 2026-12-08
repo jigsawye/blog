@@ -16,6 +16,7 @@
     "format:check": "oxfmt --check ."
   },
   "dependencies": {
+    "@paper-design/shaders": "0.0.82",
     "@takumi-rs/image-response": "^2.18.2",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",

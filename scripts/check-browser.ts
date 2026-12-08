@@ -19,7 +19,7 @@ const { browserPageId: page } = browser<{ browserPageId: string }>(
   'tab',
   'create',
   '--url',
-  `${origin}/zh-TW/about?check=theme#side-projects-heading`,
+  `${origin}/zh-TW/projects?check=theme#side-projects-heading`,
 );
 
 function click(name: string) {
@@ -31,11 +31,11 @@ function click(name: string) {
   browser('click', '--page', page, '--element', `@${entry[0]}`);
 }
 
-for (const [menu, language, path, locale] of [
-  ['選擇語言', 'English', '/en/about', 'en'],
-  ['Choose a language', '繁體中文', '/about', 'zh-TW'],
+// The crescent header has one button that switches to the other language.
+for (const [language, path, locale] of [
+  ['English', '/en/projects', 'en'],
+  ['繁體中文', '/projects', 'zh-TW'],
 ]) {
-  click(menu);
   click(language);
   browser('wait', '--page', page, '--url', `${origin}${path}`);
   browser('snapshot', '--page', page);

@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...i18n.languages.flatMap((lang) =>
-      ['/', '/blog', '/about'].map((path) => ({
+      ['/', '/blog', '/about', '/projects'].map((path) => ({
         url: url(localizedPath(path, lang)),
         changeFrequency: 'monthly' as const,
         priority: path === '/' ? 1 : 0.8,

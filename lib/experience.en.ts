@@ -30,7 +30,7 @@ export interface Experience {
 export const experiences: Experience[] = [
   {
     company: 'Dcard',
-    role: 'Staff Frontend Engineer',
+    role: 'Staff Engineer',
     period: 'Aug 2021 - Present',
     location: 'Taipei, Taiwan',
     isCurrent: true,

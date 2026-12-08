@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { ImageResponse } from '@takumi-rs/image-response';
 import { i18n, isLocale } from '@/lib/i18n';
 import { messages } from '@/lib/messages';
+import { projects } from '@/lib/projects';
 import {
   getImageResponseOptions,
   MetadataDescription,
@@ -23,7 +24,18 @@ export async function GET(_req: Request, { params }: RouteContext<'/og/[...slug]
       <MetadataImage>
         <MetadataTitle>{about ? text.about : messages.en.greeting}</MetadataTitle>
         <MetadataDescription>
-          {about ? text.aboutDescription : messages.en.introduction}
+          {about ? messages.en.aboutDescription : messages.en.introduction}
+        </MetadataDescription>
+      </MetadataImage>,
+      await getImageResponseOptions(),
+    );
+  }
+  if (segments.length === 1 && segments[0] === 'projects') {
+    return new ImageResponse(
+      <MetadataImage>
+        <MetadataTitle>{text.projects}</MetadataTitle>
+        <MetadataDescription>
+          {projects.map((project) => project.name).join(' · ')}
         </MetadataDescription>
       </MetadataImage>,
       await getImageResponseOptions(),
@@ -47,6 +59,7 @@ export function generateStaticParams() {
   return i18n.languages.flatMap((lang) => [
     { slug: [lang, 'home'] },
     { slug: [lang, 'about'] },
+    { slug: [lang, 'projects'] },
     ...blog.getPages(lang).map((page) => ({ slug: [lang, ...getPageImage(page).segments] })),
   ]);
 }

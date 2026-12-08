@@ -6,14 +6,15 @@ export const messages = {
     blogHeading: 'BLOG',
     blogDescription: 'Thoughts on code, design, and everything in between.',
     about: 'About',
+    projects: 'Side Projects',
     aboutHeading: 'ABOUT',
     aboutDescription:
-      'Staff Frontend Engineer building frontend platforms, improving product outcomes, and enabling teams through design systems and AI workflows.',
+      'Staff Engineer building frontend platforms, improving product outcomes, and enabling teams through design systems and AI workflows.',
     greeting: "Hi, I'm Evan.",
     introduction:
       'Building digital experiences, curating fits, and capturing moments — usually in that order.',
     homeDescription:
-      'Building digital experiences, curating fits, and capturing moments. Staff Frontend Engineer at Dcard.',
+      'Building digital experiences, curating fits, and capturing moments. Staff Engineer at Dcard.',
     readBlog: 'Read the blog',
     aboutMe: 'About me',
     experience: 'Experience',
@@ -30,6 +31,7 @@ export const messages = {
     blogHeading: '文章',
     blogDescription: '記錄程式、設計，以及生活中的各種想法。',
     about: '關於我',
+    projects: '個人專案',
     aboutHeading: '關於我',
     aboutDescription:
       'Staff 前端工程師，專注前端平台與產品成果，透過 Design System 與 AI 工作流程提升團隊的產出能力。',

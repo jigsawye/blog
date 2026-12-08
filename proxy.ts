@@ -18,5 +18,5 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
 }
 
 export const config = {
-  matcher: ['/', '/about', '/blog/:path*', '/en/:path*', '/zh-TW/:path*'],
+  matcher: ['/', '/about', '/projects', '/blog/:path*', '/en/:path*', '/zh-TW/:path*'],
 };

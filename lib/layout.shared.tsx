@@ -1,6 +1,5 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
-import Image from 'next/image';
-import Logo from '@/public/logo.svg';
+import { LogoTile } from './logo';
 import { i18n, localizedPath, type Locale } from './i18n';
 import { uiTranslations } from 'fumadocs-ui/i18n';
 
@@ -33,9 +32,13 @@ export const translations = i18n
   });
 
 export const logo = (
-  <>
-    <Image alt="JIGSAWYE" src={Logo} width={20} height={20} aria-label="JIGSAWYE" />
-  </>
+  <LogoTile
+    width={20}
+    height={20}
+    aria-hidden="true"
+    tile={{ className: 'fill-[#f4f3ef] dark:fill-[#111111]' }}
+    mark={{ className: 'fill-[#111111] dark:fill-[#ecebe6]' }}
+  />
 );
 
 export function baseOptions(locale: Locale): BaseLayoutProps {
