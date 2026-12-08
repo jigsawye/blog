@@ -8,7 +8,7 @@ export interface Project {
 }
 
 export const zawa: Project = {
-  name: 'zawa.tw',
+  name: 'Zawa.',
   url: 'https://zawa.tw',
   title: 'Maintainer',
   description: 'A curated consignment store for pre-owned Japanese menswear.',
@@ -21,7 +21,7 @@ export const zawa: Project = {
 };
 
 const tokocloud: Project = {
-  name: 'tokocloud',
+  name: 'TokoCloud',
   url: 'https://tokocloud.tw',
   title: 'Fullstack Engineer',
   description:
@@ -35,7 +35,7 @@ const tokocloud: Project = {
 };
 
 const bananas: Project = {
-  name: 'bananas',
+  name: 'Bananas Proptech',
   url: 'https://bananas.com.tw',
   title: 'Fullstack Engineer',
   description: 'A rental management platform for landlords and property managers.',

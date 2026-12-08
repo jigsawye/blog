@@ -198,6 +198,10 @@ function CrescentScene({ place }: { place: Place }) {
           layer.maxPixelCount,
         );
         mounted.set(layer, shader);
+        // Show the canvas only after it has drawn a frame, so no empty or partial frame shows.
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => shader.canvasElement.classList.add(styles.drawn)),
+        );
       }
     }
 

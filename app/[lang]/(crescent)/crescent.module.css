@@ -36,6 +36,16 @@
   inset: 0;
 }
 
+/* Shader canvases mount after hydration. They fade in after their first frame. */
+.scene canvas {
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+}
+
+.scene canvas.drawn {
+  opacity: 1;
+}
+
 /* Layers that belong only to the home sky. They fade out when the crescent moves to the side. */
 
 [data-place='side'] .backdrop {
@@ -660,7 +670,8 @@
     animation: none;
   }
   .backdrop,
-  .anchor {
+  .anchor,
+  .scene canvas {
     transition: none;
   }
 }
