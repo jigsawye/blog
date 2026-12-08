@@ -27,8 +27,6 @@ interface Layer {
   uniforms: ShaderMountUniforms;
   speed: number;
   maxPixelCount: number;
-  /** Home-only layers. They stop when the crescent is at the side, because they are not visible. */
-  backdrop?: boolean;
 }
 
 const patternSizing = {
@@ -75,10 +73,11 @@ function placeOf(pathname: string): Place {
   return path === '/' ? 'home' : 'side';
 }
 
-function CrescentScene({ place }: { place: Place }) {
-  // Play the entrance only when the document loads on the home page.
-  const [intro] = useState(place === 'home');
-  const placeRef = useRef(place);
+function CrescentScene() {
+  // The entrance plays once, when the document loads. The scene stays mounted across page changes,
+  // so a change of page does not play it again. It starts when the shaders have drawn their first
+  // frame: until then, the dark sky hides them.
+  const [lit, setLit] = useState(false);
   const mounts = useRef(new Map<Layer, ShaderMount>());
 
   const sky = useRef<HTMLDivElement>(null);
@@ -109,7 +108,6 @@ function CrescentScene({ place }: { place: Place }) {
           }),
           speed: 0.05,
           maxPixelCount: 400000,
-          backdrop: true,
         },
         // Ragged black clouds further out.
         {
@@ -125,7 +123,6 @@ function CrescentScene({ place }: { place: Place }) {
           }),
           speed: 0.06,
           maxPixelCount: 400000,
-          backdrop: true,
         },
         // Rays of light that stream out from behind the crescent.
         {
@@ -185,27 +182,32 @@ function CrescentScene({ place }: { place: Place }) {
       ];
       // Mount in order. When a layer fails (no WebGL), stop: the static scene stays.
       for (const layer of layers) {
-        if (cancelled || !layer.ref.current) return;
-        const paused = layer.backdrop && placeRef.current === 'side';
+        if (cancelled || !layer.ref.current) break;
         const shader = new ShaderMount(
           layer.ref.current,
           layer.shader,
           layer.uniforms,
           undefined,
-          paused ? 0 : layer.speed,
+          layer.speed,
           0,
           1,
           layer.maxPixelCount,
         );
         mounted.set(layer, shader);
-        // Show the canvas only after it has drawn a frame, so no empty or partial frame shows.
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => shader.canvasElement.classList.add(styles.drawn)),
-        );
       }
     }
 
-    mount().catch(() => {});
+    // Show the canvases and start the entrance after the shaders have drawn a frame,
+    // so no empty or partial frame shows. Without WebGL, start it on the static scene.
+    const reveal = () =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (cancelled) return;
+          for (const shader of mounted.values()) shader.canvasElement.classList.add(styles.drawn);
+          setLit(true);
+        }),
+      );
+    mount().then(reveal, reveal);
     return () => {
       cancelled = true;
       for (const shader of mounted.values()) shader.dispose();
@@ -213,17 +215,10 @@ function CrescentScene({ place }: { place: Place }) {
     };
   }, []);
 
-  useEffect(() => {
-    placeRef.current = place;
-    for (const [layer, shader] of mounts.current) {
-      if (layer.backdrop) shader.setSpeed(place === 'side' ? 0 : layer.speed);
-    }
-  }, [place]);
-
   return (
     <div
       aria-hidden="true"
-      className={`${styles.scene} ${intro ? styles.intro : ''}`}
+      className={`${styles.scene} ${lit ? styles.intro : styles.dark}`}
       style={{ viewTransitionName: 'crescent-scene' }}
     >
       <div className={`${styles.full} ${styles.backdrop}`}>
@@ -348,7 +343,7 @@ export function CrescentShell({
 
   return (
     <div data-place={place} className={`${styles.shell} ${className}`}>
-      <CrescentScene place={place} />
+      <CrescentScene />
       <header className={styles.top} style={{ viewTransitionName: 'crescent-header' }}>
         <Link
           href={localizedPath('/', locale)}

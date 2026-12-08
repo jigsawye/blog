@@ -13,17 +13,17 @@ Open [localhost:3000](http://localhost:3000).
 
 ## Languages
 
-| Content       | Traditional Chinese | English           |
-| ------------- | ------------------- | ----------------- |
-| Home          | `/`                 | `/en`             |
-| About         | `/about`            | `/en/about`       |
-| Side Projects | `/projects`         | `/en/projects`    |
-| Blog          | `/blog`             | `/en/blog`        |
-| Article       | `/blog/{slug}`      | `/en/blog/{slug}` |
+| Content  | Traditional Chinese | English           |
+| -------- | ------------------- | ----------------- |
+| Home     | `/`                 | `/en`             |
+| About    | `/about`            | `/en/about`       |
+| Projects | `/projects`         | `/en/projects`    |
+| Blog     | `/blog`             | `/en/blog`        |
+| Article  | `/blog/{slug}`      | `/en/blog/{slug}` |
 
-The home introduction, the About page and the Side Projects page stay in English for both languages. Navigation and the blog follow the selected language.
+The home introduction, the About page and the Projects page stay in English for both languages. Navigation and the blog follow the selected language.
 
-Home, About, Side Projects and the blog list share one dark layout with the crescent scene (`app/[lang]/(crescent)`). Articles use the Fumadocs layout (`app/[lang]/(site)`).
+Home, About, Projects and the blog list share one dark layout with the crescent scene (`app/[lang]/(crescent)`). Articles use the Fumadocs layout (`app/[lang]/(site)`).
 
 The Fumadocs language menu keeps the current page and stores the selected language in an `FD_LOCALE` cookie.
 

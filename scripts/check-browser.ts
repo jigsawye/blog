@@ -19,7 +19,7 @@ const { browserPageId: page } = browser<{ browserPageId: string }>(
   'tab',
   'create',
   '--url',
-  `${origin}/zh-TW/projects?check=theme#side-projects-heading`,
+  `${origin}/zh-TW/projects?check=theme#projects-heading`,
 );
 
 function click(name: string) {
@@ -49,7 +49,7 @@ for (const [language, path, locale] of [
   assert.deepEqual(JSON.parse(state.result), {
     path,
     search: '?check=theme',
-    hash: '#side-projects-heading',
+    hash: '#projects-heading',
     lang: locale,
     theme: true,
   });

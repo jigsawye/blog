@@ -21,7 +21,7 @@ export default function ProjectsPage() {
     <PageMotion>
       <main lang="en" className={styles.page}>
         <div className={styles.wrap}>
-          <h1 id="side-projects-heading" className={styles.heading}>
+          <h1 id="projects-heading" className={styles.heading}>
             {messages.en.projects}
           </h1>
           <ul className={`${styles.sec} ${styles.list}`}>

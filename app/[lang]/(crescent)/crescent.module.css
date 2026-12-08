@@ -9,11 +9,16 @@
   color: #e6e4df;
   font-family: var(--font-geist), 'Noto Sans TC', sans-serif;
   color-scheme: dark;
-  --mx: 56%;
+  /* Wide screens: one composition, at most 1760px wide, in the center of the screen.
+     --edge is its left (and right) content edge. --col is the width of the content column. */
+  --edge: max(32px, calc((100vw - 1760px) / 2 + 32px));
+  --col: clamp(680px, 46vw, 860px);
+  /* 56% of the composition. Below 1760px, this is 56% of the screen, as in the mockup. */
+  --mx: calc(50% + min(100%, 1760px) * 0.06);
   --my: 37%;
-  /* Where the crescent sits on About and Archive: same height and size as on Home, moved right,
-     clear of the 680px content column. */
-  --side-x: max(78%, 890px);
+  /* Where the crescent sits on About, Archive and Projects: same height and size as on Home,
+     moved right, clear of the content column. The space grows a little with the screen. */
+  --side-x: calc(var(--edge) + var(--col) + clamp(180px, 40vw - 230px, 460px));
   --side-y: var(--my);
   --side-scale: 1;
   /* Same timing as the view transitions in app/global.css. */
@@ -36,20 +41,81 @@
   inset: 0;
 }
 
-/* Shader canvases mount after hydration. They fade in after their first frame. */
+/* Shader canvases mount after hydration. They show after their first frame, behind the dark sky. */
 .scene canvas {
   opacity: 0;
-  transition: opacity 250ms ease-out;
 }
 
 .scene canvas.drawn {
   opacity: 1;
 }
 
-/* Layers that belong only to the home sky. They fade out when the crescent moves to the side. */
+/* The scene center and the cloud edge. They are registered, so that they can move with a transition. */
+@property --cx {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
 
-[data-place='side'] .backdrop {
-  opacity: 0;
+@property --cy {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+
+@property --cs {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --cloud-a {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --cloud-b {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* Home: the clouds cover the full screen. */
+.scene {
+  --cx: var(--mx);
+  --cy: var(--my);
+  --cs: 1;
+  --cloud-a: -300px;
+  --cloud-b: 0px;
+}
+
+/* About, Archive and Projects: the clouds stay only on the crescent side.
+   The content column has a clean dark background. */
+[data-place='side'] .scene {
+  --cx: var(--side-x);
+  --cy: var(--side-y);
+  --cs: var(--side-scale);
+  --cloud-a: calc(var(--edge) + var(--col) + 8px);
+  --cloud-b: calc(var(--edge) + var(--col) + 340px);
+}
+
+/* The clouds: clear on the left of --cloud-a, full on the right of --cloud-b, with an eased ramp. */
+.backdrop {
+  -webkit-mask: linear-gradient(
+    to right,
+    transparent var(--cloud-a),
+    rgba(0, 0, 0, 0.12) calc(var(--cloud-a) + (var(--cloud-b) - var(--cloud-a)) * 0.3),
+    rgba(0, 0, 0, 0.5) calc(var(--cloud-a) + (var(--cloud-b) - var(--cloud-a)) * 0.6),
+    #000 var(--cloud-b)
+  );
+  mask: linear-gradient(
+    to right,
+    transparent var(--cloud-a),
+    rgba(0, 0, 0, 0.12) calc(var(--cloud-a) + (var(--cloud-b) - var(--cloud-a)) * 0.3),
+    rgba(0, 0, 0, 0.5) calc(var(--cloud-a) + (var(--cloud-b) - var(--cloud-a)) * 0.6),
+    #000 var(--cloud-b)
+  );
 }
 
 .sky {
@@ -67,8 +133,13 @@
 
 /* The crescent moves only together with a view transition. Without one, it jumps into place. */
 @supports (view-transition-name: none) {
-  .backdrop {
-    transition: opacity var(--move);
+  .scene {
+    transition:
+      --cx var(--move),
+      --cy var(--move),
+      --cs var(--move),
+      --cloud-a var(--move),
+      --cloud-b var(--move);
   }
   .anchor {
     transition:
@@ -131,16 +202,16 @@
   opacity: 0.95;
   filter: blur(0.5px);
   -webkit-mask: radial-gradient(
-    circle at var(--mx) var(--my),
+    circle at var(--cx) var(--cy),
     transparent 0,
-    transparent 150px,
-    #000 400px
+    transparent calc(150px * var(--cs)),
+    #000 calc(400px * var(--cs))
   );
   mask: radial-gradient(
-    circle at var(--mx) var(--my),
+    circle at var(--cx) var(--cy),
     transparent 0,
-    transparent 150px,
-    #000 400px
+    transparent calc(150px * var(--cs)),
+    #000 calc(400px * var(--cs))
   );
 }
 
@@ -226,7 +297,7 @@
 
 .vig {
   background: radial-gradient(
-    ellipse at var(--mx) var(--my),
+    ellipse at var(--cx) var(--cy),
     rgba(0, 0, 0, 0) 32%,
     rgba(0, 0, 0, 0.7) 88%
   );
@@ -382,7 +453,7 @@
 }
 
 .wrap {
-  max-width: 680px;
+  max-width: var(--col);
 }
 
 .k {
@@ -419,8 +490,8 @@
 
 .job {
   display: grid;
-  grid-template-columns: 190px 1fr;
-  gap: 24px;
+  grid-template-columns: clamp(190px, 13vw, 240px) 1fr;
+  gap: clamp(24px, 2.5vw, 48px);
   padding: 20px 0;
   border-top: 1px solid #1f1f22;
 }
@@ -519,8 +590,8 @@
 
 .yr {
   display: grid;
-  grid-template-columns: 190px 1fr;
-  gap: 24px;
+  grid-template-columns: clamp(190px, 13vw, 240px) 1fr;
+  gap: clamp(24px, 2.5vw, 48px);
   border-top: 1px solid #1f1f22;
   padding: 6px 0;
 }
@@ -566,6 +637,27 @@
   .scene {
     position: fixed;
   }
+  /* The header, the home text and the content column align to the composition edges. */
+  .top {
+    left: var(--edge);
+    right: var(--edge);
+  }
+  .page {
+    padding-left: var(--edge);
+    padding-right: var(--edge);
+  }
+  .txt {
+    left: var(--edge);
+    right: var(--edge);
+    bottom: clamp(32px, 4vh, 64px);
+  }
+  /* The home text grows with the screen, so it does not shrink into a small corner. */
+  .title {
+    font-size: clamp(28px, 1.6vw + 5px, 40px);
+  }
+  .lede {
+    font-size: clamp(16px, 0.6vw + 7.4px, 20px);
+  }
 }
 
 /* Narrow screens: no room beside the content, so the crescent sits smaller above it. */
@@ -577,6 +669,31 @@
   }
   .page {
     padding-top: 350px;
+  }
+  /* The content is full width, so the clouds stay above it, near the crescent, and fade out downwards. */
+  .backdrop {
+    -webkit-mask: linear-gradient(
+      to bottom,
+      #000 var(--cloud-a),
+      rgba(0, 0, 0, 0.5) calc(var(--cloud-a) + (var(--cloud-b) - var(--cloud-a)) * 0.4),
+      rgba(0, 0, 0, 0.12) calc(var(--cloud-a) + (var(--cloud-b) - var(--cloud-a)) * 0.7),
+      transparent var(--cloud-b)
+    );
+    mask: linear-gradient(
+      to bottom,
+      #000 var(--cloud-a),
+      rgba(0, 0, 0, 0.5) calc(var(--cloud-a) + (var(--cloud-b) - var(--cloud-a)) * 0.4),
+      rgba(0, 0, 0, 0.12) calc(var(--cloud-a) + (var(--cloud-b) - var(--cloud-a)) * 0.7),
+      transparent var(--cloud-b)
+    );
+  }
+  .scene {
+    --cloud-a: 100%;
+    --cloud-b: 130%;
+  }
+  [data-place='side'] .scene {
+    --cloud-a: 120px;
+    --cloud-b: 340px;
   }
 }
 
@@ -623,8 +740,24 @@
   }
 }
 
-/* Entrance, on a direct load of the home page only. The crescent and its smoke are there from the
-   first frame. Only the light changes: it comes up slowly behind them. */
+/* Entrance, on a direct load or a reload of any page in this layout. The crescent and its smoke are
+   there from the first frame. Only the light changes: it comes up slowly behind them.
+   .dark holds the first state until the shaders have drawn a frame. Then .intro plays. */
+@media (prefers-reduced-motion: no-preference) {
+  .dark .night {
+    opacity: 0.72;
+  }
+  .dark .bloom {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.72);
+  }
+  .dark .core,
+  .dark .gap,
+  .dark .rays {
+    opacity: 0;
+  }
+}
+
 .intro .night {
   animation: lift 2.4s cubic-bezier(0.45, 0, 0.25, 1) 0.2s both;
 }
@@ -669,9 +802,8 @@
   .intro .gap {
     animation: none;
   }
-  .backdrop,
-  .anchor,
-  .scene canvas {
+  .scene,
+  .anchor {
     transition: none;
   }
 }

@@ -6,7 +6,7 @@ export const messages = {
     blogHeading: 'BLOG',
     blogDescription: 'Thoughts on code, design, and everything in between.',
     about: 'About',
-    projects: 'Side Projects',
+    projects: 'Projects',
     aboutHeading: 'ABOUT',
     aboutDescription:
       'Staff Engineer building frontend platforms, improving product outcomes, and enabling teams through design systems and AI workflows.',
@@ -31,7 +31,7 @@ export const messages = {
     blogHeading: '文章',
     blogDescription: '記錄程式、設計，以及生活中的各種想法。',
     about: '關於我',
-    projects: '個人專案',
+    projects: '專案',
     aboutHeading: '關於我',
     aboutDescription:
       'Staff 前端工程師，專注前端平台與產品成果，透過 Design System 與 AI 工作流程提升團隊的產出能力。',

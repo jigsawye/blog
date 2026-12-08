@@ -50,5 +50,5 @@ const bananas: Project = {
   ],
 };
 
-/** Side projects, in the order the Side Projects page shows them. The text stays in English for both languages. */
+/** Projects, in the order the Projects page shows them. The text stays in English for both languages. */
 export const projects: Project[] = [zawa, tokocloud, bananas];
