@@ -4,7 +4,7 @@ import { blog } from '@/lib/source';
 import { createLocalizedMetadata } from '@/lib/metadata';
 import type { Locale } from '@/lib/i18n';
 import { messages } from '@/lib/messages';
-import { PageMotion } from '../profile';
+import { crescentTransition, PageMotion, SharedMotion } from '../profile';
 import styles from '../crescent.module.css';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }) {
@@ -44,8 +44,16 @@ export default async function ArchivePage({ params }: { params: Promise<{ lang: 
                 <span>{year}</span>
                 <div>
                   {items.map(({ page, date }) => (
-                    <Link key={page.url} href={page.url} className={styles.post}>
-                      {page.data.title}
+                    <Link
+                      key={page.url}
+                      href={page.url}
+                      transitionTypes={[crescentTransition]}
+                      className={styles.post}
+                    >
+                      {/* The same title as on the article page. It moves to there. */}
+                      <SharedMotion name={`post-${page.slugs[0]}`}>
+                        <b>{page.data.title}</b>
+                      </SharedMotion>
                       <span>{date.slice(5).replace('-', '.')}</span>
                     </Link>
                   ))}

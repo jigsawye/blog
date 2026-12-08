@@ -20,15 +20,12 @@
     "@takumi-rs/image-response": "^2.22.1",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
-    "class-variance-authority": "^0.7.1",
     "fumadocs-core": "16.20.1",
     "fumadocs-mdx": "15.4.10",
     "fumadocs-ui": "16.20.1",
-    "lucide-react": "^1.89.0",
     "next": "16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -23,6 +23,23 @@
   --side-scale: 1;
   /* Same timing as the view transitions in app/global.css. */
   --move: 450ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* Fumadocs components in articles (table of contents, code blocks, tables) use these colors. */
+  --color-fd-background: #0a0a0c;
+  --color-fd-foreground: #e6e4df;
+  --color-fd-muted: #141416;
+  --color-fd-muted-foreground: #9c9992;
+  --color-fd-popover: #111113;
+  --color-fd-popover-foreground: #e6e4df;
+  --color-fd-card: #0f0f11;
+  --color-fd-card-foreground: #e6e4df;
+  --color-fd-border: #232326;
+  --color-fd-primary: #e6e4df;
+  --color-fd-primary-foreground: #0a0a0c;
+  --color-fd-secondary: #161618;
+  --color-fd-secondary-foreground: #e6e4df;
+  --color-fd-accent: #1c1c1f;
+  --color-fd-accent-foreground: #e6e4df;
+  --color-fd-ring: #5f5d58;
 }
 
 /* The scene stays mounted while you move between Home, About and Archive. */
@@ -641,6 +658,93 @@
     monospace;
   color: #5f5d58;
   align-self: center;
+}
+
+.post b {
+  font-weight: inherit;
+}
+
+/* Article. Long reading text: a narrower column than the other pages. */
+
+.article {
+  max-width: min(var(--col), 720px);
+  min-width: 0;
+}
+
+.article .k {
+  transition: color 150ms;
+}
+
+.article .k:hover {
+  color: #c9c7c1;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 14px;
+  font:
+    400 11px var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.04em;
+  color: #77756f;
+}
+
+.meta button {
+  cursor: pointer;
+  color: #9c9992;
+  transition: color 150ms;
+}
+
+.meta button:hover {
+  color: #e6e4df;
+}
+
+.summary {
+  margin: 20px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #9c9992;
+}
+
+/* The MDX content. The Fumadocs colors come from the shell (see .shell). */
+.body {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid #1f1f22;
+  max-width: none;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.body:lang(zh-TW) {
+  line-height: 1.9;
+}
+
+/* Wide code blocks and tables scroll inside the column. */
+.body pre,
+.body table {
+  max-width: 100%;
+}
+
+.body img {
+  max-width: 100%;
+  height: auto;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 56px;
+  font:
+    400 12px var(--font-geist-mono),
+    monospace;
+  color: #9c9992;
+  transition: color 150ms;
+}
+
+.back:hover {
+  color: #e6e4df;
 }
 
 /* Wide screens: the crescent stays beside the content while you scroll. */

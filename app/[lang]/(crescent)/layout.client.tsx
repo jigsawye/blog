@@ -359,7 +359,11 @@ export function CrescentShell({
               <Link
                 href={item.href}
                 transitionTypes={[crescentTransition]}
-                className={pathname === item.href ? styles.on : undefined}
+                className={
+                  pathname === item.href || pathname.startsWith(`${item.href}/`)
+                    ? styles.on
+                    : undefined
+                }
                 aria-current={pathname === item.href ? 'page' : undefined}
               >
                 {item.label}

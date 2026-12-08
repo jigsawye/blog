@@ -40,6 +40,8 @@ export default async function Layout({
         <SiteProvider
           locale={lang}
           search={{ enabled: false }}
+          // The site has one dark theme. There is no theme switch.
+          theme={{ forcedTheme: 'dark', defaultTheme: 'dark', enableSystem: false }}
           i18n={i18nProvider(translations, lang)}
         >
           {children}

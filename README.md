@@ -23,7 +23,7 @@ Open [localhost:3000](http://localhost:3000).
 
 The home introduction stays in English for both languages. On About and Projects, the headings, the introduction, the names and the job titles stay in English, and the details of each entry follow the selected language. Navigation and the blog follow the selected language.
 
-Home, About, Projects and the blog list share one dark layout with the crescent scene (`app/[lang]/(crescent)`). Articles use the Fumadocs layout (`app/[lang]/(site)`).
+All pages share one dark layout with the crescent scene (`app/[lang]/(crescent)`): Home, About, Projects, the blog list and the articles. The 404 page uses the same layout. The site has one fixed dark theme. Articles render the MDX content with Fumadocs components.
 
 The Fumadocs language menu keeps the current page and stores the selected language in an `FD_LOCALE` cookie.
 
