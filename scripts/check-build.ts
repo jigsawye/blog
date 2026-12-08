@@ -38,9 +38,9 @@ for (const locale of i18n.languages) {
   assert(home.includes(`lang="${locale}"`), `${locale}: incorrect HTML language`);
   assert(home.includes(messages.en.greeting), `${locale}: missing English home content`);
   const about = await readFile(path.join(root, 'about.html'), 'utf8');
-  // The About page stays in English for both languages, like the home introduction.
+  // The About heading stays in English. The details of each job follow the language.
   assert(about.includes(messages.en.aboutHeading), `${locale}: missing English About content`);
-  for (const experience of experiences) {
+  for (const experience of experiences[locale]) {
     assert(about.includes(experience.period), `${locale}: missing experience ${experience.period}`);
   }
   assert(about.includes(`lang="${locale}"`), `${locale}: incorrect About HTML language`);
@@ -51,7 +51,10 @@ for (const locale of i18n.languages) {
     assert(html.includes(`href="${zawa.url}"`), `${locale}/${name}: missing project link`);
   }
   const projects = await readFile(path.join(root, 'projects.html'), 'utf8');
-  assert(projects.includes(zawa.highlights[0]), `${locale}: missing English side project content`);
+  assert(
+    projects.includes(zawa.details[locale].highlights[0]),
+    `${locale}: missing project content`,
+  );
   const archive = await readFile(path.join(root, 'blog.html'), 'utf8');
   assert(
     archive.includes(messages[locale].blogDescription),

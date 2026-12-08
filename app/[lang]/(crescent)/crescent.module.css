@@ -549,6 +549,17 @@
   margin-bottom: 10px;
 }
 
+/* Chinese text with Latin words: a little more space between lines. */
+.grp:lang(zh-TW),
+.when:lang(zh-TW) {
+  line-height: 1.85;
+}
+
+.grp:lang(zh-TW) p,
+.grp:lang(zh-TW) li {
+  line-height: 1.85;
+}
+
 .grp {
   margin-top: 16px;
 }

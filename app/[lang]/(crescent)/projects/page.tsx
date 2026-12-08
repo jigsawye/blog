@@ -9,14 +9,17 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Loc
   const { lang } = await params;
   return createLocalizedMetadata(lang, '/projects', {
     title: messages[lang].projects,
-    description: projects.map((project) => `${project.name}: ${project.description}`).join(' '),
+    description: projects
+      .map((project) => `${project.name}: ${project.details[lang].description}`)
+      .join(' '),
     openGraph: { images: `/og/${lang}/projects` },
     twitter: { images: `/og/${lang}/projects` },
   });
 }
 
-// The project text stays in English for both languages, like the About page.
-export default function ProjectsPage() {
+// The heading, the names and the titles stay in English. The text below each name follows the language.
+export default async function ProjectsPage({ params }: { params: Promise<{ lang: Locale }> }) {
+  const { lang } = await params;
   return (
     <PageMotion>
       <main lang="en" className={styles.page}>
@@ -34,10 +37,10 @@ export default function ProjectsPage() {
                       {project.name} ↗
                     </a>
                   </h2>
-                  <div className={styles.grp}>
-                    <p>{project.description}</p>
+                  <div className={styles.grp} lang={lang}>
+                    <p>{project.details[lang].description}</p>
                     <ul className={styles.highlights}>
-                      {project.highlights.map((item) => (
+                      {project.details[lang].highlights.map((item) => (
                         <li key={item}>{item}</li>
                       ))}
                     </ul>

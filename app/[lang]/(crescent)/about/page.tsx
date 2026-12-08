@@ -36,8 +36,10 @@ function splitIntroduction(text: string) {
   return index < 0 ? [text, ''] : [text.slice(0, index + 2), text.slice(index + 2)];
 }
 
-// The About page stays in English for both languages, like the home introduction.
-export default function AboutPage() {
+// The heading, the introduction, the companies and the roles stay in English.
+// The period, the location and the details of each job follow the language.
+export default async function AboutPage({ params }: { params: Promise<{ lang: Locale }> }) {
+  const { lang } = await params;
   const text = messages.en;
   const [lead, tail] = splitIntroduction(text.introduction);
   return (
@@ -60,40 +62,46 @@ export default function AboutPage() {
             ))}
           </nav>
           <section className={styles.sec} aria-label={text.experience}>
-            {experiences.map((job) => (
-              <article key={`${job.company}-${job.role}`} className={styles.job}>
-                <div className={styles.when}>
-                  <b>{job.period}</b>
-                  {job.location}
-                </div>
-                <div>
-                  <h2>
-                    {job.company} <span>· {job.role}</span>
-                  </h2>
-                  {job.categories?.map((category) => (
-                    <div key={category.title} className={styles.grp}>
-                      <h3>{category.title}</h3>
-                      {category.items.map((item) => (
-                        <p key={item.title}>
-                          <b>{item.title}</b>
-                          {parseDescription(item.description)}
-                        </p>
+            {experiences.en.map((job, index) => {
+              // The two files have the same entries in the same order (check:i18n).
+              const local = experiences[lang][index];
+              return (
+                <article key={`${job.company}-${job.role}`} className={styles.job}>
+                  <div className={styles.when} lang={lang}>
+                    <b>{local.period}</b>
+                    {local.location}
+                  </div>
+                  <div>
+                    <h2>
+                      {job.company} <span>· {job.role}</span>
+                    </h2>
+                    <div lang={lang}>
+                      {local.categories?.map((category) => (
+                        <div key={category.title} className={styles.grp}>
+                          <h3>{category.title}</h3>
+                          {category.items.map((item) => (
+                            <p key={item.title}>
+                              <b>{item.title}</b>
+                              {parseDescription(item.description)}
+                            </p>
+                          ))}
+                        </div>
                       ))}
+                      {local.items && (
+                        <div className={styles.grp}>
+                          {local.items.map((item) => (
+                            <p key={item.title}>
+                              <b>{item.title}</b>
+                              {parseDescription(item.description)}
+                            </p>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  ))}
-                  {job.items && (
-                    <div className={styles.grp}>
-                      {job.items.map((item) => (
-                        <p key={item.title}>
-                          <b>{item.title}</b>
-                          {parseDescription(item.description)}
-                        </p>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </article>
-            ))}
+                  </div>
+                </article>
+              );
+            })}
           </section>
         </div>
       </main>
