@@ -27,10 +27,14 @@ const tokocloud: Project = {
   description:
     'An operating system for travel agencies in Taiwan: a multi-tenant SaaS ERP that covers orders, payments, tour operations and accounting.',
   highlights: [
-    'Built the multi-tenant back office: orders, payments, departures and bookkeeping.',
+    'Built it to replace a legacy e-commerce platform and hand-kept spreadsheets with one system: public tour and lodging listings, member sign-in, booking, checkout and consent forms.',
+    'Built the back office for the whole trip lifecycle: orders, travellers, payments, payment-request approvals, departure prep, guide rosters, lodging inventory and equipment.',
+    'Designed the money layer: a vendor-neutral core with adapters for four Taiwanese payment gateways, covering checkout, payment queries and refunds, plus internal and external ledgers, settlement and accounting.',
+    'Made it multi-tenant from the start: tenant-scoped data access, dynamic role-based permissions, and append-only audit and consent records.',
     'Made every back-office action available three ways from one core: the admin UI, a CLI command and a versioned API endpoint, with the same permissions and audit trail, so both people and AI agents can operate it.',
-    'Built the public storefront and checkout that tenants use to sell tours.',
-    'Set up the infrastructure: staging and production on Google Cloud with Terraform, plus the product site and developer docs.',
+    'Built a custom tenant storefront on Cloudflare Workers that reads only the public storefront API and holds no database credentials.',
+    'Set up the infrastructure: staging and production on Google Cloud with Terraform, plus the product site, developer docs and UI wireframes on Cloudflare Pages.',
+    'Keep the codebase in shape with a layered module architecture, dependency rules enforced by lint, and unit and end-to-end tests.',
   ],
 };
 
