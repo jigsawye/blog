@@ -40,7 +40,7 @@ for (const locale of i18n.languages) {
   const about = await readFile(path.join(root, 'about.html'), 'utf8');
   // The About page stays in English for both languages, like the home introduction.
   assert(about.includes(messages.en.aboutHeading), `${locale}: missing English About content`);
-  for (const experience of experiences.en) {
+  for (const experience of experiences) {
     assert(about.includes(experience.period), `${locale}: missing experience ${experience.period}`);
   }
   assert(about.includes(`lang="${locale}"`), `${locale}: incorrect About HTML language`);

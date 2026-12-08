@@ -31,7 +31,7 @@ export const translations = i18n
     },
   });
 
-export const logo = (
+const logo = (
   <LogoTile
     width={20}
     height={20}

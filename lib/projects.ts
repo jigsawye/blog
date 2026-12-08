@@ -1,4 +1,4 @@
-export interface Project {
+interface Project {
   name: string;
   url: string;
   /** Your job title on the project. */

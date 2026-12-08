@@ -60,7 +60,7 @@ export default function AboutPage() {
             ))}
           </nav>
           <section className={styles.sec} aria-label={text.experience}>
-            {experiences.en.map((job) => (
+            {experiences.map((job) => (
               <article key={`${job.company}-${job.role}`} className={styles.job}>
                 <div className={styles.when}>
                   <b>{job.period}</b>

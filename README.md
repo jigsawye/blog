@@ -27,7 +27,7 @@ Home, About, Projects and the blog list share one dark layout with the crescent 
 
 The Fumadocs language menu keeps the current page and stores the selected language in an `FD_LOCALE` cookie.
 
-Configure languages in `lib/i18n.ts`. Keep interface text in `lib/messages.ts` and experience entries in `lib/experience.*.ts`. The About page shows `lib/experience.en.ts`.
+Configure languages in `lib/i18n.ts`. Keep interface text in `lib/messages.ts`. Keep the experience entries (English only) in `lib/experience.ts`.
 
 Keep Chinese articles in `content/blog/{slug}.mdx`. Add each English translation as `{slug}.en.mdx`, with the same publication date and code examples.
 

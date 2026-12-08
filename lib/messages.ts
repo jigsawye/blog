@@ -15,8 +15,6 @@ export const messages = {
       'Building digital experiences, curating fits, and capturing moments — usually in that order.',
     homeDescription:
       'Building digital experiences, curating fits, and capturing moments. Staff Engineer at Dcard.',
-    readBlog: 'Read the blog',
-    aboutMe: 'About me',
     experience: 'Experience',
     published: 'Published',
     back: 'Back to blog',
@@ -38,8 +36,6 @@ export const messages = {
     greeting: '嗨，我是 Evan。',
     introduction: '打造數位體驗、研究穿搭、用相機記錄生活，通常照這個順序。',
     homeDescription: '打造數位體驗、研究穿搭、用相機記錄生活。現任 Dcard Staff 前端工程師。',
-    readBlog: '閱讀文章',
-    aboutMe: '認識我',
     experience: '工作經歷',
     published: '發布日期',
     back: '返回文章列表',
