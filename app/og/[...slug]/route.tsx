@@ -3,31 +3,40 @@ import { notFound } from 'next/navigation';
 import { ImageResponse } from '@takumi-rs/image-response';
 import { i18n, isLocale } from '@/lib/i18n';
 import { messages } from '@/lib/messages';
-import {
-  getImageResponseOptions,
-  MetadataDescription,
-  MetadataImage,
-  MetadataTitle,
-} from '@/lib/og/generate';
+import { projects } from '@/lib/projects';
+import { getImageResponseOptions, MetadataImage, type MetadataImageProps } from '@/lib/og/generate';
 
 export const revalidate = false;
+
+/** The image text for each page. Home, About and Projects are in English for both languages. */
+function pageImage(lang: keyof typeof messages, page: string): MetadataImageProps | undefined {
+  const text = messages[lang];
+  switch (page) {
+    case 'home':
+      return { title: messages.en.greeting, description: messages.en.introduction };
+    case 'about':
+      return {
+        eyebrow: messages.en.aboutHeading,
+        title: text.about,
+        description: messages.en.aboutDescription,
+      };
+    case 'blog':
+      return { eyebrow: text.blogHeading, title: text.blog, description: text.blogDescription };
+    case 'projects':
+      return {
+        title: text.projects,
+        description: projects.map((project) => project.name).join(' · '),
+      };
+  }
+}
 
 export async function GET(_req: Request, { params }: RouteContext<'/og/[...slug]'>) {
   const { slug } = await params;
   const lang = isLocale(slug[0]) ? slug[0] : i18n.defaultLanguage;
   const segments = isLocale(slug[0]) ? slug.slice(1) : slug;
-  const text = messages[lang];
-  if (segments.length === 1 && (segments[0] === 'home' || segments[0] === 'about')) {
-    const about = segments[0] === 'about';
-    return new ImageResponse(
-      <MetadataImage>
-        <MetadataTitle>{about ? text.about : messages.en.greeting}</MetadataTitle>
-        <MetadataDescription>
-          {about ? text.aboutDescription : messages.en.introduction}
-        </MetadataDescription>
-      </MetadataImage>,
-      await getImageResponseOptions(),
-    );
+  const image = segments.length === 1 ? pageImage(lang, segments[0]) : undefined;
+  if (image) {
+    return new ImageResponse(<MetadataImage {...image} />, await getImageResponseOptions());
   }
   if (segments.at(-1) !== 'image.webp') notFound();
   const page = blog.getPage(segments.slice(0, -1), lang);
@@ -35,10 +44,11 @@ export async function GET(_req: Request, { params }: RouteContext<'/og/[...slug]
   if (!page) notFound();
 
   return new ImageResponse(
-    <MetadataImage eyebrow={text.blog}>
-      <MetadataTitle>{page.data.title}</MetadataTitle>
-      <MetadataDescription>{page.data.description}</MetadataDescription>
-    </MetadataImage>,
+    <MetadataImage
+      eyebrow={messages[lang].blogHeading}
+      title={page.data.title}
+      description={page.data.description}
+    />,
     await getImageResponseOptions(),
   );
 }
@@ -47,6 +57,8 @@ export function generateStaticParams() {
   return i18n.languages.flatMap((lang) => [
     { slug: [lang, 'home'] },
     { slug: [lang, 'about'] },
+    { slug: [lang, 'blog'] },
+    { slug: [lang, 'projects'] },
     ...blog.getPages(lang).map((page) => ({ slug: [lang, ...getPageImage(page).segments] })),
   ]);
 }

@@ -1,13 +1,7 @@
 import type { ReactNode } from 'react';
 import { readFile } from 'node:fs/promises';
 import type { ImageResponseOptions } from '@takumi-rs/image-response';
-
-export interface MetadataImageProps {
-  children: ReactNode;
-  eyebrow?: ReactNode;
-  accentColor?: string;
-  backgroundColor?: string;
-}
+import { LogoTile } from '../logo';
 
 const jetBrainsMono = readFile('./lib/og/JetBrainsMono-VariableFont_wght.ttf').then((data) => ({
   name: 'JetBrains Mono',
@@ -18,71 +12,6 @@ const notoSansTC = readFile('./lib/og/NotoSansTC-VariableFont_wght.ttf').then((d
   data,
 }));
 
-const logo = (
-  <svg width="60" height="60" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="200" height="200" rx="30" fill="white" />
-    <path
-      d="M120 40V60H140C151.046 60 160 68.9543 160 80V100C148.954 100 140 108.954 140 120C140 131.046 148.954 140 160 140V160C160 171.046 151.046 180 140 180H120V160C120 148.954 111.046 140 100 140C88.9543 140 80 148.954 80 160V180H60C48.9543 180 40 171.046 40 160V140H60C71.046 140 80 131.046 80 120C80 108.954 71.046 100 60 100H40V80C40 68.9543 48.9543 60 60 60H80V40C80 28.9543 88.9543 20 100 20C111.046 20 120 28.9543 120 40Z"
-      fill="black"
-    />
-  </svg>
-);
-
-function MetadataEyebrow({ children, accentColor }: { children: ReactNode; accentColor: string }) {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        height: '28px',
-        gap: '12px',
-      }}
-    >
-      <span
-        style={{
-          width: '48px',
-          height: '6px',
-          borderRadius: '999px',
-          backgroundColor: accentColor,
-        }}
-      />
-      <span
-        style={{
-          fontSize: '28px',
-          fontWeight: 600,
-          textTransform: 'uppercase',
-          color: 'rgba(240,240,240,0.75)',
-        }}
-      >
-        {children}
-      </span>
-    </div>
-  );
-}
-
-function BrandRow() {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '24px',
-        color: 'rgb(240,240,240)',
-      }}
-    >
-      {logo}
-      <span
-        style={{
-          fontSize: '48px',
-          fontWeight: 600,
-        }}
-      >
-        JIGSAWYE
-      </span>
-    </div>
-  );
-}
-
 export async function getImageResponseOptions(): Promise<ImageResponseOptions> {
   return {
     width: 1200,
@@ -92,68 +21,187 @@ export async function getImageResponseOptions(): Promise<ImageResponseOptions> {
   };
 }
 
-export function MetadataImage({
-  children,
-  eyebrow,
-  accentColor,
-  backgroundColor,
-}: MetadataImageProps) {
-  const resolvedAccentColor = accentColor ?? 'rgb(99,102,241)';
-  const resolvedBackgroundColor = backgroundColor ?? 'rgb(10,10,10)';
+// The crescent sits on the right. Its geometry is the same as on the site: a disc (80,80) r 80
+// minus a disc (63.6,80) r 63.6 in a 160-unit square, turned 3 degrees so the thick side is up.
+const moon = { x: 905, y: 300, size: 250 };
 
+/** A number from 0 to 1 for a grid cell. The same cell always gives the same number. */
+function hash(x: number, y: number) {
+  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+/**
+ * Square dots of black smoke around the outer edge of the crescent, in the pixel style of the
+ * logo. The smoke covers the same angles as on the site: from 334 degrees through 0 to 196 degrees.
+ */
+function smokeDots() {
+  const dots: string[] = [];
+  const cell = 3;
+  for (let y = -20; y < 180; y += cell) {
+    for (let x = -20; x < 180; x += cell) {
+      const dx = x + cell / 2 - 80;
+      const dy = y + cell / 2 - 80;
+      const r = Math.hypot(dx, dy);
+      if (r < 76 || r > 94) continue;
+      const angle = ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
+      if (angle > 200 && angle < 330) continue;
+      // Dense next to the edge, sparse further out.
+      const density = r < 81 ? 0.8 : Math.max(0, 0.45 - (r - 81) / 30);
+      if (hash(x, y) < density) dots.push(`M${x} ${y}h${cell}v${cell}h-${cell}z`);
+    }
+  }
+  return dots.join('');
+}
+
+const smoke = smokeDots();
+
+/** The static scene: the glow, faint rays, the black crescent and its smoke. No shader runs here. */
+function Scene() {
+  const scale = moon.size / 160;
+  return (
+    <svg
+      width="1200"
+      height="630"
+      viewBox="0 0 1200 630"
+      style={{ position: 'absolute', left: 0, top: 0 }}
+    >
+      <defs>
+        <radialGradient id="bloom" cx={moon.x} cy={moon.y} r="560" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#fcfcff" />
+          <stop offset="0.13" stopColor="#f8f8fc" />
+          <stop offset="0.2" stopColor="#ececf3" stopOpacity="0.92" />
+          <stop offset="0.27" stopColor="#cdcdd8" stopOpacity="0.62" />
+          <stop offset="0.37" stopColor="#a0a0ac" stopOpacity="0.3" />
+          <stop offset="0.48" stopColor="#6e6e7a" stopOpacity="0.1" />
+          <stop offset="0.62" stopColor="#000000" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="rays" cx={moon.x} cy={moon.y} r="520" gradientUnits="userSpaceOnUse">
+          <stop offset="0.2" stopColor="#ffffff" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#0a0a0c" stopOpacity="1" />
+          <stop offset="0.38" stopColor="#0a0a0c" stopOpacity="0.85" />
+          <stop offset="0.55" stopColor="#0a0a0c" stopOpacity="0" />
+        </linearGradient>
+        <mask id="cut" maskUnits="userSpaceOnUse" x="-40" y="-40" width="240" height="240">
+          <rect x="-40" y="-40" width="240" height="240" fill="#fff" />
+          <circle cx="63.6" cy="80" r="63.6" fill="#000" />
+          <ellipse cx="-2" cy="80" rx="6" ry="14" fill="#000" />
+        </mask>
+      </defs>
+      <rect width="1200" height="630" fill="#0a0a0c" />
+      <rect width="1200" height="630" fill="url(#bloom)" />
+      <g opacity="0.16">
+        {Array.from({ length: 56 }, (_, i) => {
+          const a = (i / 56) * Math.PI * 2 + hash(i, 1) * 0.08;
+          const spread = 0.008 + hash(i, 2) * 0.012;
+          const len = 250 + hash(i, 3) * 170;
+          const x1 = moon.x + Math.cos(a - spread) * len;
+          const y1 = moon.y + Math.sin(a - spread) * len;
+          const x2 = moon.x + Math.cos(a + spread) * len;
+          const y2 = moon.y + Math.sin(a + spread) * len;
+          return (
+            <path key={i} d={`M${moon.x} ${moon.y}L${x1} ${y1}L${x2} ${y2}Z`} fill="url(#rays)" />
+          );
+        })}
+      </g>
+      <g
+        transform={`translate(${moon.x - moon.size / 2} ${moon.y - moon.size / 2}) scale(${scale}) rotate(-3 80 80)`}
+      >
+        <circle cx="80" cy="80" r="80" fill="#070708" mask="url(#cut)" />
+        <path d={smoke} fill="#050506" mask="url(#cut)" />
+      </g>
+      <rect width="1200" height="630" fill="url(#fade)" />
+    </svg>
+  );
+}
+
+function titleSize(title: string) {
+  // A CJK character is about twice as wide as a Latin one.
+  const width = [...title].reduce((sum, char) => sum + (char.charCodeAt(0) > 0x2e80 ? 2 : 1), 0);
+  if (width <= 22) return 68;
+  if (width <= 44) return 54;
+  return 44;
+}
+
+export interface MetadataImageProps {
+  /** A short label above the title, for example the section name. */
+  eyebrow?: ReactNode;
+  title: string;
+  description?: string;
+}
+
+/** An Open Graph image in the crescent design: text on the left, the crescent on the right. */
+export function MetadataImage({ eyebrow, title, description }: MetadataImageProps) {
   return (
     <div
       style={{
+        position: 'relative',
         display: 'flex',
-        flexDirection: 'column',
         width: '100%',
         height: '100%',
-        color: 'rgb(240,240,240)',
-        backgroundColor: resolvedBackgroundColor,
-        padding: '4rem',
-        gap: '8px',
+        backgroundColor: '#0a0a0c',
+        color: '#ecebe6',
+        fontFamily: 'Noto Sans TC',
       }}
     >
-      <MetadataEyebrow accentColor={resolvedAccentColor}>{eyebrow}</MetadataEyebrow>
+      <Scene />
       <div
         style={{
+          position: 'absolute',
+          left: 72,
+          top: 64,
+          bottom: 64,
+          width: 560,
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'center',
-          paddingTop: 16,
-          paddingBottom: 16,
-          flexGrow: 1,
-          gap: '24px',
+          justifyContent: 'space-between',
         }}
       >
-        {children}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <LogoTile width="44" height="44" tile={{ fill: '#ecebe6' }} mark={{ fill: '#111111' }} />
+          <span
+            style={{
+              fontFamily: 'JetBrains Mono',
+              fontSize: 22,
+              letterSpacing: '0.08em',
+              color: '#b5b3ad',
+            }}
+          >
+            JIGSAWYE
+          </span>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          {eyebrow ? (
+            <span
+              style={{
+                fontFamily: 'JetBrains Mono',
+                fontSize: 20,
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                color: '#8a8882',
+              }}
+            >
+              {eyebrow}
+            </span>
+          ) : null}
+          <span
+            style={{
+              fontSize: titleSize(title),
+              fontWeight: 600,
+              lineHeight: 1.25,
+              letterSpacing: '-0.01em',
+            }}
+          >
+            {title}
+          </span>
+          {description ? (
+            <span style={{ fontSize: 26, lineHeight: 1.5, color: '#9c9992' }}>{description}</span>
+          ) : null}
+        </div>
       </div>
-      <BrandRow />
     </div>
-  );
-}
-
-export function MetadataTitle({ children }: { children: ReactNode }) {
-  return (
-    <span
-      style={{
-        fontWeight: 600,
-        fontSize: '72px',
-      }}
-    >
-      {children}
-    </span>
-  );
-}
-
-export function MetadataDescription({ children }: { children: ReactNode }) {
-  return (
-    <span
-      style={{
-        fontSize: '48px',
-      }}
-    >
-      {children}
-    </span>
   );
 }

@@ -3,6 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { i18n } from '../lib/i18n';
 import { messages } from '../lib/messages';
+import { experiences } from '../lib/experience';
 import { zawa } from '../lib/projects';
 
 const directory = '.next/server/app/og';
@@ -37,15 +38,28 @@ for (const locale of i18n.languages) {
   assert(home.includes(`lang="${locale}"`), `${locale}: incorrect HTML language`);
   assert(home.includes(messages.en.greeting), `${locale}: missing English home content`);
   const about = await readFile(path.join(root, 'about.html'), 'utf8');
-  assert(about.includes(messages[locale].aboutDescription), `${locale}: missing About translation`);
+  // The About heading stays in English. The details of each job follow the language.
+  assert(about.includes(messages.en.aboutHeading), `${locale}: missing English About content`);
+  for (const experience of experiences[locale]) {
+    assert(about.includes(experience.period), `${locale}: missing experience ${experience.period}`);
+  }
+  assert(about.includes(`lang="${locale}"`), `${locale}: incorrect About HTML language`);
   for (const [name, html] of [
     ['home', home],
     ['about', about],
   ]) {
     assert(html.includes(`href="${zawa.url}"`), `${locale}/${name}: missing project link`);
   }
-  assert(home.includes(zawa.translations.en.role), `${locale}: missing project responsibilities`);
-  assert(about.includes(zawa.translations[locale].role), `${locale}: missing project translation`);
+  const projects = await readFile(path.join(root, 'projects.html'), 'utf8');
+  assert(
+    projects.includes(zawa.details[locale].highlights[0]),
+    `${locale}: missing project content`,
+  );
+  const archive = await readFile(path.join(root, 'blog.html'), 'utf8');
+  assert(
+    archive.includes(messages[locale].blogDescription),
+    `${locale}: missing Archive description`,
+  );
   for (const article of articles) {
     const slug = article.replace(/\.mdx$/, '');
     const html = await readFile(path.join(root, 'blog', `${slug}.html`), 'utf8');

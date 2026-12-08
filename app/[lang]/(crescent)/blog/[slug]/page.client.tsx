@@ -1,10 +1,8 @@
 'use client';
 
-import { Check, Share } from 'lucide-react';
-import { cn } from '@/lib/cn';
-import { buttonVariants } from '@/components/button';
 import { useCopyButton } from 'fumadocs-ui/utils/use-copy-button';
 
+/** Copies the full URL of the article. */
 export function ShareButton({
   url,
   shareLabel,
@@ -19,9 +17,8 @@ export function ShareButton({
   });
 
   return (
-    <button type="button" className={cn(buttonVariants({ className: 'gap-2' }))} onClick={onCopy}>
-      {isChecked ? <Check className="size-4" /> : <Share className="size-4" />}
-      {isChecked ? copiedLabel : shareLabel}
+    <button type="button" onClick={onCopy}>
+      {isChecked ? copiedLabel : `${shareLabel} ↗`}
     </button>
   );
 }

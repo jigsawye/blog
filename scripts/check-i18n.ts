@@ -3,10 +3,10 @@ import { readFile, readdir } from 'node:fs/promises';
 import { NextRequest } from 'next/server';
 import { NextFetchEvent } from 'next/dist/server/web/spec-extension/fetch-event';
 import proxy from '../proxy';
-import { formatDate, isLocale, languageAlternates, localizedPath } from '../lib/i18n';
 import { experiences } from '../lib/experience';
+import { formatDate, i18n, isLocale, languageAlternates, localizedPath } from '../lib/i18n';
 import { messages } from '../lib/messages';
-import { zawa } from '../lib/projects';
+import { projects } from '../lib/projects';
 
 assert(isLocale('zh-TW'));
 assert(isLocale('en'));
@@ -24,6 +24,8 @@ assert.notEqual(formatDate('2021-04-23', 'en'), formatDate('2021-04-23', 'zh-TW'
 
 for (const [path, cookie, header, expected] of [
   ['/about?ref=test', '', 'x-middleware-rewrite', '/zh-TW/about?ref=test'],
+  ['/projects', '', 'x-middleware-rewrite', '/zh-TW/projects'],
+  ['/projects', 'FD_LOCALE=en', 'location', '/en/projects'],
   ['/en/blog/post', '', 'x-middleware-next', null],
   ['/zh-TW/about', '', 'location', '/about'],
   ['/blog/post?ref=test', 'FD_LOCALE=en', 'location', '/en/blog/post?ref=test'],
@@ -43,10 +45,7 @@ for (const [path, cookie, header, expected] of [
 }
 
 assert.deepEqual(Object.keys(messages.en).sort(), Object.keys(messages['zh-TW']).sort());
-assert.deepEqual(
-  Object.keys(zawa.translations.en).sort(),
-  Object.keys(zawa.translations['zh-TW']).sort(),
-);
+// The About page and the Projects page pair the entries of both languages by position.
 assert.equal(experiences.en.length, experiences['zh-TW'].length);
 for (const [index, experience] of experiences.en.entries()) {
   const translated = experiences['zh-TW'][index];
@@ -54,6 +53,15 @@ for (const [index, experience] of experiences.en.entries()) {
   assert.equal(experience.items?.length, translated.items?.length);
   for (const [categoryIndex, category] of (experience.categories ?? []).entries()) {
     assert.equal(category.items.length, translated.categories?.[categoryIndex].items.length);
+  }
+}
+for (const project of projects) {
+  for (const locale of i18n.languages) {
+    assert(project.details[locale].description, `${project.name}: missing ${locale} description`);
+    assert(
+      project.details[locale].highlights.length > 0,
+      `${project.name}: missing ${locale} highlights`,
+    );
   }
 }
 
@@ -88,5 +96,5 @@ for (const original of originals) {
 }
 
 console.log(
-  `Checked locale routing, interface translations, experience entries, and ${originals.length} article translations.`,
+  `Checked locale routing, interface translations, experience entries, project details, and ${originals.length} article translations.`,
 );

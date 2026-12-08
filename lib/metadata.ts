@@ -29,7 +29,7 @@ export function createMetadata(override: Metadata): Metadata {
       title: override.title ?? undefined,
       description: override.description ?? undefined,
       url: 'https://jigsawye.com',
-      images: '/og/home',
+      images: '/og/en/home',
       siteName: 'JIGSAWYE',
       ...override.openGraph,
     },
@@ -38,7 +38,7 @@ export function createMetadata(override: Metadata): Metadata {
       creator: '@_jigsawye',
       title: override.title ?? undefined,
       description: override.description ?? undefined,
-      images: '/og/home',
+      images: '/og/en/home',
       ...override.twitter,
     },
     alternates: {
