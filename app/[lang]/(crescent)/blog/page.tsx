@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { PathUtils } from 'fumadocs-core/source';
 import { blog } from '@/lib/source';
 import { createLocalizedMetadata } from '@/lib/metadata';
 import type { Locale } from '@/lib/i18n';
@@ -19,8 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Loc
 }
 
 function publishedOn(page: ReturnType<typeof blog.getPages>[number]) {
-  const name = PathUtils.basename(page.path, PathUtils.extname(page.path));
-  return new Date(page.data.date ?? name.slice(0, 10)).toISOString().slice(0, 10);
+  return new Date(page.data.date).toISOString().slice(0, 10);
 }
 
 export default async function ArchivePage({ params }: { params: Promise<{ lang: Locale }> }) {
@@ -29,7 +27,7 @@ export default async function ArchivePage({ params }: { params: Promise<{ lang: 
   const posts = blog
     .getPages(lang)
     .map((page) => ({ page, date: publishedOn(page) }))
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .toSorted((a, b) => b.date.localeCompare(a.date));
   const years = Map.groupBy(posts, (post) => post.date.slice(0, 4));
 
   return (
@@ -51,7 +49,7 @@ export default async function ArchivePage({ params }: { params: Promise<{ lang: 
                       className={styles.post}
                     >
                       {/* The same title as on the article page. It moves to there. */}
-                      <SharedMotion name={`post-${page.slugs[0]}`}>
+                      <SharedMotion name={`post-${page.slugs.join('/')}`}>
                         <b>{page.data.title}</b>
                       </SharedMotion>
                       <span>{date.slice(5).replace('-', '.')}</span>

@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { readFile } from 'node:fs/promises';
 import type { ImageResponseOptions } from 'takumi-js/response';
 import { LogoTile } from '../logo';
@@ -27,8 +26,18 @@ const moon = { x: 905, y: 300, size: 250 };
 
 /** A number from 0 to 1 for a grid cell. The same cell always gives the same number. */
 function hash(x: number, y: number) {
-  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-  return n - Math.floor(n);
+  const noise = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return noise - Math.floor(noise);
+}
+
+/** How likely a dot is, from 0 to 1, at an offset from the center of the crescent. */
+function smokeDensity(dx: number, dy: number) {
+  const radius = Math.hypot(dx, dy);
+  if (radius < 76 || radius > 94) return 0;
+  const angle = ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
+  if (angle > 200 && angle < 330) return 0;
+  // Dense next to the edge, sparse further out.
+  return radius < 81 ? 0.8 : Math.max(0, 0.45 - (radius - 81) / 30);
 }
 
 /**
@@ -40,14 +49,7 @@ function smokeDots() {
   const cell = 3;
   for (let y = -20; y < 180; y += cell) {
     for (let x = -20; x < 180; x += cell) {
-      const dx = x + cell / 2 - 80;
-      const dy = y + cell / 2 - 80;
-      const r = Math.hypot(dx, dy);
-      if (r < 76 || r > 94) continue;
-      const angle = ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
-      if (angle > 200 && angle < 330) continue;
-      // Dense next to the edge, sparse further out.
-      const density = r < 81 ? 0.8 : Math.max(0, 0.45 - (r - 81) / 30);
+      const density = smokeDensity(x + cell / 2 - 80, y + cell / 2 - 80);
       if (hash(x, y) < density) dots.push(`M${x} ${y}h${cell}v${cell}h-${cell}z`);
     }
   }
@@ -120,7 +122,8 @@ function Scene() {
 
 function titleSize(title: string) {
   // A CJK character is about twice as wide as a Latin one.
-  const width = [...title].reduce((sum, char) => sum + (char.charCodeAt(0) > 0x2e80 ? 2 : 1), 0);
+  let width = 0;
+  for (const char of title) width += char.charCodeAt(0) > 0x2e80 ? 2 : 1;
   if (width <= 22) return 68;
   if (width <= 44) return 54;
   return 44;
@@ -128,9 +131,9 @@ function titleSize(title: string) {
 
 export interface MetadataImageProps {
   /** A short label above the title, for example the section name. */
-  eyebrow?: ReactNode;
+  eyebrow?: string | undefined;
   title: string;
-  description?: string;
+  description?: string | undefined;
 }
 
 /** An Open Graph image in the crescent design: text on the left, the crescent on the right. */

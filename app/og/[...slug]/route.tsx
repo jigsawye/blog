@@ -9,7 +9,10 @@ import { getImageResponseOptions, MetadataImage, type MetadataImageProps } from 
 export const revalidate = false;
 
 /** The image text for each page. Home, About and Projects are in English for both languages. */
-function pageImage(lang: keyof typeof messages, page: string): MetadataImageProps | undefined {
+function pageImage(
+  lang: keyof typeof messages,
+  page: string | undefined,
+): MetadataImageProps | undefined {
   const text = messages[lang];
   switch (page) {
     case 'home':
@@ -27,13 +30,22 @@ function pageImage(lang: keyof typeof messages, page: string): MetadataImageProp
         title: text.projects,
         description: projects.map((project) => project.name).join(' · '),
       };
+    default:
+      return undefined;
   }
+}
+
+/** Takes the language off the front of the path. Without one, it is the default language. */
+function parseSlug(slug: string[]) {
+  const [first, ...rest] = slug;
+  return first !== undefined && isLocale(first)
+    ? { lang: first, segments: rest }
+    : { lang: i18n.defaultLanguage, segments: slug };
 }
 
 export async function GET(_req: Request, { params }: RouteContext<'/og/[...slug]'>) {
   const { slug } = await params;
-  const lang = isLocale(slug[0]) ? slug[0] : i18n.defaultLanguage;
-  const segments = isLocale(slug[0]) ? slug.slice(1) : slug;
+  const { lang, segments } = parseSlug(slug);
   const image = segments.length === 1 ? pageImage(lang, segments[0]) : undefined;
   if (image) {
     return new ImageResponse(<MetadataImage {...image} />, await getImageResponseOptions());

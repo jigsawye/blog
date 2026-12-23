@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const items = await Promise.all(
     i18n.languages
       .flatMap((lang) => blog.getPages(lang))
-      .map(async (page) => {
+      .map(async (page): Promise<MetadataRoute.Sitemap[number]> => {
         const { lastModified } = await page.data.load();
 
         return {
@@ -25,7 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
               ),
             ),
           },
-        } as MetadataRoute.Sitemap[number];
+        };
       }),
   );
 

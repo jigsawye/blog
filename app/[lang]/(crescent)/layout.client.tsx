@@ -45,22 +45,29 @@ const objectSizing = { ...patternSizing, u_fit: 1, u_scale: 1 };
 function perlin(
   back: string,
   front: string,
-  o: { p: number; s: number; oc: number; pe: number; la: number; scale: number },
+  noise: {
+    proportion: number;
+    softness: number;
+    octaves: number;
+    persistence: number;
+    lacunarity: number;
+    scale: number;
+  },
 ): ShaderMountUniforms {
   return {
     u_colorBack: color(back),
     u_colorFront: color(front),
-    u_proportion: o.p,
-    u_softness: o.s,
-    u_octaveCount: o.oc,
-    u_persistence: o.pe,
-    u_lacunarity: o.la,
-    u_scale: o.scale,
+    u_proportion: noise.proportion,
+    u_softness: noise.softness,
+    u_octaveCount: noise.octaves,
+    u_persistence: noise.persistence,
+    u_lacunarity: noise.lacunarity,
+    u_scale: noise.scale,
     ...patternSizing,
   };
 }
 
-function loadImage(image: HTMLImageElement) {
+async function loadImage(image: HTMLImageElement) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     if (image.complete) return resolve(image);
     image.onload = () => resolve(image);
@@ -69,7 +76,7 @@ function loadImage(image: HTMLImageElement) {
 }
 
 function placeOf(pathname: string): Place {
-  const path = pathname.replace(/^\/(en|zh-TW)(?=\/|$)/, '') || '/';
+  const path = pathname.replace(/^\/(?:en|zh-TW)(?=\/|$)/, '') || '/';
   return path === '/' ? 'home' : 'side';
 }
 
@@ -99,11 +106,11 @@ function CrescentScene() {
           ref: sky,
           shader: perlinNoiseFragmentShader,
           uniforms: perlin('#0b0b0d', '#3c3c44', {
-            p: 0.5,
-            s: 1,
-            oc: 5,
-            pe: 0.5,
-            la: 2,
+            proportion: 0.5,
+            softness: 1,
+            octaves: 5,
+            persistence: 0.5,
+            lacunarity: 2,
             scale: 3.2,
           }),
           speed: 0.05,
@@ -114,11 +121,11 @@ function CrescentScene() {
           ref: ink,
           shader: perlinNoiseFragmentShader,
           uniforms: perlin('#00000000', '#050506f0', {
-            p: 0.38,
-            s: 0.12,
-            oc: 5,
-            pe: 0.6,
-            la: 2.1,
+            proportion: 0.38,
+            softness: 0.12,
+            octaves: 5,
+            persistence: 0.6,
+            lacunarity: 2.1,
             scale: 4.2,
           }),
           speed: 0.06,
@@ -169,11 +176,11 @@ function CrescentScene() {
           ref: core,
           shader: perlinNoiseFragmentShader,
           uniforms: perlin('#00000000', '#55555fc8', {
-            p: 0.4,
-            s: 0.9,
-            oc: 3,
-            pe: 0.5,
-            la: 2,
+            proportion: 0.4,
+            softness: 0.9,
+            octaves: 3,
+            persistence: 0.5,
+            lacunarity: 2,
             scale: 3.6,
           }),
           speed: 0.14,
@@ -199,15 +206,26 @@ function CrescentScene() {
 
     // Show the canvases and start the entrance after the shaders have drawn a frame,
     // so no empty or partial frame shows. Without WebGL, start it on the static scene.
+    const { drawn } = styles;
     const reveal = () =>
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           if (cancelled) return;
-          for (const shader of mounted.values()) shader.canvasElement.classList.add(styles.drawn);
+          if (drawn !== undefined) {
+            for (const shader of mounted.values()) shader.canvasElement.classList.add(drawn);
+          }
           setLit(true);
         }),
       );
-    mount().then(reveal, reveal);
+    async function start() {
+      try {
+        await mount();
+      } catch {
+        // No WebGL, or the noise image did not load: the static scene stays.
+      }
+      reveal();
+    }
+    void start();
     return () => {
       cancelled = true;
       for (const shader of mounted.values()) shader.dispose();

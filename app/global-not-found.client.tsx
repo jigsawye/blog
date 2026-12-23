@@ -10,7 +10,7 @@ import { NotFoundView } from './[lang]/(crescent)/not-found-view';
 
 /** The 404 page for a URL that matches no route. The language comes from the URL. */
 export function GlobalNotFoundView() {
-  const pathname = usePathname() ?? '/';
+  const pathname = usePathname();
   const locale = pathname === '/en' || pathname.startsWith('/en/') ? 'en' : i18n.defaultLanguage;
   // The document is static, so set its language here.
   useEffect(() => {

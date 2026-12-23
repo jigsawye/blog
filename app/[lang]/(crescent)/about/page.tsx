@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { createLocalizedMetadata } from '@/lib/metadata';
 import { experiences } from '@/lib/experience';
 import type { Locale } from '@/lib/i18n';
@@ -17,23 +17,29 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Loc
   });
 }
 
+function parseMark(part: string) {
+  if (part.startsWith('**') && part.endsWith('**')) return <strong>{part.slice(2, -2)}</strong>;
+  if (part.startsWith('`') && part.endsWith('`')) return <code>{part.slice(1, -1)}</code>;
+  return part;
+}
+
 /** Turns **bold** and `code` marks in an experience description into elements. */
 function parseDescription(text: string) {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, index) => {
-    if (part.startsWith('**') && part.endsWith('**')) {
-      return <strong key={index}>{part.slice(2, -2)}</strong>;
-    }
-    if (part.startsWith('`') && part.endsWith('`')) {
-      return <code key={index}>{part.slice(1, -1)}</code>;
-    }
-    return <Fragment key={index}>{part}</Fragment>;
-  });
+  const nodes: ReactNode[] = [];
+  // The position of a part in the text identifies it. An empty part has none of its own.
+  let position = 0;
+  for (const part of text.split(/(?<mark>\*\*[^*]+\*\*|`[^`]+`)/g)) {
+    if (part === '') continue;
+    nodes.push(<Fragment key={position}>{parseMark(part)}</Fragment>);
+    position += part.length;
+  }
+  return nodes;
 }
 
 /** Splits the introduction before its last clause, which the heading shows in a muted color. */
 function splitIntroduction(text: string) {
   const index = text.lastIndexOf('— ');
-  return index < 0 ? [text, ''] : [text.slice(0, index + 2), text.slice(index + 2)];
+  return index === -1 ? [text, ''] : [text.slice(0, index + 2), text.slice(index + 2)];
 }
 
 // The heading, the introduction, the companies and the roles stay in English.
@@ -65,6 +71,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: Lo
             {experiences.en.map((job, index) => {
               // The two files have the same entries in the same order (check:i18n).
               const local = experiences[lang][index];
+              if (!local) throw new Error(`Missing ${lang} experience: ${job.company}`);
               return (
                 <article key={`${job.company}-${job.role}`} className={styles.job}>
                   <div className={styles.when} lang={lang}>
