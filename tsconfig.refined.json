@@ -1,0 +1,105 @@
+{
+  "compilerOptions": {
+    // Code that can never run is an error. By default your editor only greys it out. It usually
+    // means the logic is wrong, for example a `return` that comes too early.
+    "allowUnreachableCode": false,
+
+    // A label that nothing uses is an error. By default your editor only greys it out. Labels are
+    // rare, so when one shows up it is usually an object you meant to return, written as a block by
+    // mistake: `() => { a: 1 }`.
+    "allowUnusedLabels": false,
+
+    // Bans the TypeScript syntax that turns into real code when compiled, such as enums,
+    // namespaces, constructor parameter properties and `import x = require()`. (TS 5.8+)
+    // Everything else is JavaScript with types on top, so a tool can run your code by deleting the
+    // types. Node's built-in TypeScript support works that way and needs this.
+    "erasableSyntaxOnly": true,
+
+    // A missing property and a property set to `undefined` are different things. With this on, `{
+    // a?: string }` no longer accepts `{ a: undefined }`. Without it, an explicit `undefined` slips
+    // through and then overwrites a default when you spread the object, or shows up in `in` and
+    // `Object.keys`.
+    "exactOptionalPropertyTypes": true,
+
+    // Makes sure every file can be compiled on its own. esbuild, swc and Babel compile one file at
+    // a time and cannot see types from other files. This option rejects the code they would get
+    // wrong, such as re-exporting a type without `type` or using a `const enum` from another file.
+    // `verbatimModuleSyntax` reports the same errors, so this option adds none of its own here. It
+    // stays on because Next.js requires it and writes it into `tsconfig.json` when it is missing.
+    "isolatedModules": true,
+
+    // Uses the automatic JSX runtime. The compiler adds the import that JSX needs, so you do not
+    // write `import React` in every file, and forgetting it cannot break anything.
+    "jsx": "react-jsx",
+
+    // A Next.js app runs on Node and in the browser, so it gets the types of the language up to
+    // ES2024, with the iterator helpers and `Set` methods of ES2025, and of the DOM. Without it
+    // they follow `target`: an older one leaves out methods such as `toSorted` that the lint rules
+    // ask for, and a newer one lets in methods that Node 22 and some browsers do not have.
+    "lib": ["es2024", "esnext.collection", "esnext.iterator", "dom", "dom.iterable"],
+
+    // A bundler compiles this code, and nothing runs it as written. It is therefore checked
+    // against the bundler's module rules and not Node's. Under `nodenext`, an import such as
+    // `next/link` or `./button`, which the bundler finds, is not found at all.
+    "module": "esnext",
+
+    // Treats every file as a module, even one with no `import` or `export`. By default such a file
+    // is a global script: its top-level variables are shared with every other script, and two files
+    // that use the same name clash.
+    "moduleDetection": "force",
+
+    // Resolves imports the way the bundler does. It respects `exports` and `imports` in
+    // package.json, and a relative import needs no file extension.
+    "moduleResolution": "bundler",
+
+    // The bundler compiles the code, and `tsc` only checks it. Without this, `tsc` would write
+    // compiled files next to your source.
+    "noEmit": true,
+
+    // A `case` with code in it must end with `break` or `return`. Otherwise it runs straight into
+    // the next `case`. A forgotten `break` is a common bug and hard to spot when reading.
+    "noFallthroughCasesInSwitch": true,
+
+    // A method that overrides one from the base class must say `override`. If the base method is
+    // later renamed or removed, the subclass stops compiling, where it would otherwise keep a
+    // method that nothing calls. It also stops you from overriding a method by accident because you
+    // happened to pick the same name.
+    "noImplicitOverride": true,
+
+    // Every path through a function must end in a `return`. This catches the branch where you
+    // forgot one, which would otherwise return `undefined` without telling you.
+    "noImplicitReturns": true,
+
+    // With this on, a property that comes from an index signature must be written `env["HOME"]`,
+    // not `env.HOME`. It is off because that is a lot of rewriting for very little:
+    // `noUncheckedIndexedAccess` already adds `undefined` to the type of both spellings, so a key
+    // that is missing or misspelled is an error as soon as you use it unchecked. The only thing
+    // this option adds is a report where `undefined` is accepted too, as in `settings.retires ??
+    // 3`, and writing brackets there keeps the typo. Declare the property in the type instead,
+    // which does catch it. With this off, typescript/dot-notation keeps one spelling everywhere,
+    // `env.HOME`.
+    "noPropertyAccessFromIndexSignature": false,
+
+    // Reading by index, as in `arr[i]` or `record[key]`, gives a type that includes `undefined`. By
+    // default TypeScript assumes the element is always there, so `arr[99].foo` compiles and then
+    // crashes. With this on, you have to check the value before you use it.
+    "noUncheckedIndexedAccess": true,
+
+    // An import that is only there for its side effects, such as `import "./polyfill"`, must point
+    // to a real file. (TS 5.6+) By default TypeScript ignores one it cannot find, so a typo in the
+    // path compiles and the code you meant to load never runs.
+    "noUncheckedSideEffectImports": true,
+
+    // Turns on the whole set of strict checks: `strictNullChecks`, `noImplicitAny`,
+    // `strictFunctionTypes` and the rest. Without it, `null` and `undefined` are accepted by every
+    // type and a parameter with no type becomes `any`, so the types protect very little. Strict
+    // checks added in later TypeScript versions are turned on automatically.
+    "strict": true,
+
+    // Imports and exports are kept exactly as you wrote them. A type-only import must say `import
+    // type`, and anything without `type` always stays in the output. Otherwise TypeScript guesses
+    // which imports to drop. It can drop one you needed for its side effects, or keep a type-only
+    // one that then fails when the code runs.
+    "verbatimModuleSyntax": true
+  }
+}

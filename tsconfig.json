@@ -1,4 +1,5 @@
 {
+  "extends": "./tsconfig.refined.json",
   "compilerOptions": {
     "target": "ESNext",
     "lib": ["dom", "dom.iterable", "esnext"],
@@ -22,7 +23,13 @@
       {
         "name": "next"
       }
-    ]
+    ],
+    // refined-typescript: pending. Remove this line once the code passes it.
+    "exactOptionalPropertyTypes": false,
+    // refined-typescript: pending. Remove this line once the code passes it.
+    "noImplicitReturns": false,
+    // refined-typescript: pending. Remove this line once the code passes it.
+    "noUncheckedIndexedAccess": false
   },
   "include": [
     "next-env.d.ts",

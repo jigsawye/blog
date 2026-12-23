@@ -1,0 +1,133 @@
+{
+  "app/[lang]/(crescent)/about/page.tsx": {
+    "prefer-named-capture-group": {
+      "count": 1
+    },
+    "react/no-array-index-key": {
+      "count": 3
+    },
+    "unicorn/consistent-existence-index-check": {
+      "count": 1
+    }
+  },
+  "app/[lang]/(crescent)/blog/[slug]/page.tsx": {
+    "typescript/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "app/[lang]/(crescent)/blog/page.tsx": {
+    "typescript/no-unnecessary-condition": {
+      "count": 1
+    },
+    "unicorn/no-array-sort": {
+      "count": 1
+    }
+  },
+  "app/[lang]/(crescent)/layout.client.tsx": {
+    "id-length": {
+      "count": 9
+    },
+    "prefer-named-capture-group": {
+      "count": 1
+    },
+    "promise/prefer-catch": {
+      "count": 1
+    },
+    "typescript/promise-function-async": {
+      "count": 1
+    }
+  },
+  "app/global-not-found.client.tsx": {
+    "typescript/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "app/sitemap.ts": {
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 1
+    }
+  },
+  "lib/metadata.ts": {
+    "no-use-before-define": {
+      "count": 1
+    }
+  },
+  "lib/og/generate.tsx": {
+    "id-length": {
+      "count": 2
+    },
+    "max-statements": {
+      "count": 1
+    },
+    "typescript/no-misused-spread": {
+      "count": 1
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 1
+    }
+  },
+  "mdx-components.tsx": {
+    "typescript/no-explicit-any": {
+      "count": 1
+    },
+    "typescript/no-unsafe-type-assertion": {
+      "count": 1
+    }
+  },
+  "proxy.ts": {
+    "typescript/promise-function-async": {
+      "count": 1
+    }
+  },
+  "scripts/check-browser.ts": {
+    "no-console": {
+      "count": 1
+    },
+    "typescript/no-unnecessary-type-parameters": {
+      "count": 1
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 1
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 3
+    },
+    "typescript/no-unsafe-return": {
+      "count": 1
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 1
+    }
+  },
+  "scripts/check-build.ts": {
+    "no-console": {
+      "count": 2
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 1
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    },
+    "unicorn/no-await-expression-member": {
+      "count": 1
+    }
+  },
+  "scripts/check-i18n.ts": {
+    "no-console": {
+      "count": 1
+    },
+    "prefer-named-capture-group": {
+      "count": 3
+    },
+    "unicorn/escape-case": {
+      "count": 1
+    },
+    "unicorn/no-array-sort": {
+      "count": 2
+    },
+    "unicorn/prefer-string-replace-all": {
+      "count": 3
+    }
+  }
+}
