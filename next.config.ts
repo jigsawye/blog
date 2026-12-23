@@ -4,7 +4,7 @@ const withMDX = createMDX({});
 
 const config = {
   reactStrictMode: true,
-  serverExternalPackages: ['@takumi-rs/image-response'],
+  serverExternalPackages: ['takumi-js'],
   // app/global-not-found.tsx: the 404 page for a URL that matches no route.
   experimental: { globalNotFound: true },
 };

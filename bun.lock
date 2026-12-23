@@ -6,7 +6,6 @@
       "name": "my-app",
       "dependencies": {
         "@paper-design/shaders": "0.0.84",
-        "@takumi-rs/image-response": "^2.22.1",
         "@vercel/analytics": "^2.0.1",
         "@vercel/speed-insights": "^2.1.1",
         "fumadocs-core": "16.20.1",
@@ -15,6 +14,7 @@
         "next": "16.5.2",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
+        "takumi-js": "^2.22.1",
         "zod": "^4.6.7",
       },
       "devDependencies": {
@@ -434,8 +434,6 @@
     "@takumi-rs/core-win32-x64-msvc": ["@takumi-rs/core-win32-x64-msvc@2.22.1", "", { "os": "win32", "cpu": "x64" }, "sha512-cFFeThvOh4ZoP9TDvmlzSbHr7//YDZWh6tJDZljctCc+fiJpJJyerUNH7+0QEFWHfrOEAByOllcNVfzkyddcVQ=="],
 
     "@takumi-rs/helpers": ["@takumi-rs/helpers@2.22.1", "", { "peerDependencies": { "preact": "^10.0.0 || ^11.0.0", "react": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["preact", "react"] }, "sha512-VYJj5sKV3DSDV9Rasl0Jwh3hN+S3j0aSlCabvf3xxIatXHokSM1q4/A9/xTZZ9+s6LDyp0D1Sdn17H8v2syS+g=="],
-
-    "@takumi-rs/image-response": ["@takumi-rs/image-response@2.22.1", "", { "dependencies": { "takumi-js": "2.22.1" } }, "sha512-tq04Yc6tHBjrdbfJujD7ykglgEBt8twjB0JZASJ4Uq4NIBm+0ilE8QSVLL97XzusOT+iwb7rQEjv6NdiSDL3JA=="],
 
     "@takumi-rs/wasm": ["@takumi-rs/wasm@2.22.1", "", { "dependencies": { "@takumi-rs/helpers": "2.22.1" }, "peerDependencies": { "csstype": "*" }, "optionalPeers": ["csstype"] }, "sha512-d8mr3rpgZ48eTx0kesx8BKVXvDoxtu4Hl3t+2w71tM8mikR/IXPDatTs/t2nOxFWRWCvQaOKwkGfIAqDmi7yVw=="],
 

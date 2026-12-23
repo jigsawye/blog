@@ -1,6 +1,6 @@
 import { getPageImage, blog } from '@/lib/source';
 import { notFound } from 'next/navigation';
-import { ImageResponse } from '@takumi-rs/image-response';
+import { ImageResponse } from 'takumi-js/response';
 import { i18n, isLocale } from '@/lib/i18n';
 import { messages } from '@/lib/messages';
 import { projects } from '@/lib/projects';

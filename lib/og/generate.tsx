@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { readFile } from 'node:fs/promises';
-import type { ImageResponseOptions } from '@takumi-rs/image-response';
+import type { ImageResponseOptions } from 'takumi-js/response';
 import { LogoTile } from '../logo';
 
 const jetBrainsMono = readFile('./lib/og/JetBrainsMono-VariableFont_wght.ttf').then((data) => ({
