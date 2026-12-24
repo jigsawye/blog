@@ -9,11 +9,11 @@
     "check:i18n": "bun scripts/check-i18n.ts",
     "dev": "next dev",
     "start": "next start",
-    "types:check": "fumadocs-mdx && next typegen && tsc --noEmit",
+    "types:check": "fumadocs-mdx && next typegen && bun check --no-script",
     "postinstall": "fumadocs-mdx",
-    "lint": "oxlint .",
-    "format": "oxfmt .",
-    "format:check": "oxfmt --check ."
+    "lint": "bun lint --no-script --type-aware --deny-warnings",
+    "format": "bun fmt --no-script",
+    "format:check": "bun fmt --no-script --check"
   },
   "dependencies": {
     "@paper-design/shaders": "0.0.84",
@@ -34,13 +34,11 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
-    "oxlint-tsgolint": "7.1.2000",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
   },
+  "packageManager": "bun@1.5.0",
   "refined-typescript": {
     "presets": [
       "next"

@@ -4,6 +4,8 @@ A Next.js site built with Fumadocs. It supports Traditional Chinese (`zh-TW`) an
 
 ## Development
 
+Install [Bun](https://bun.com) 1.5. The type check, the linter, and the formatter are Bun commands.
+
 ```bash
 bun install --frozen-lockfile
 bun run dev
