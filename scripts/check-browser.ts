@@ -1,21 +1,30 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { z } from 'zod';
 
 const cli = process.env.ORCA_CLI_COMMAND ?? (process.platform === 'linux' ? 'orca-ide' : 'orca');
 const origin = process.env.SITE_URL ?? 'http://localhost:3000';
 
-function browser<T>(...args: string[]): T {
+const responseSchema = z.object({
+  ok: z.boolean(),
+  error: z.unknown().optional(),
+  result: z.unknown().optional(),
+});
+
+/** Runs a browser command and checks that its result has the expected shape. */
+function browser<Result>(schema: z.ZodType<Result>, ...args: string[]): Result {
   const output = execFileSync(cli, [...args, '--json'], { encoding: 'utf8' });
-  const response = JSON.parse(output);
+  const response = responseSchema.parse(JSON.parse(output));
   assert(response.ok, JSON.stringify(response.error));
-  return response.result;
+  return schema.parse(response.result);
 }
 
-interface Snapshot {
-  refs: Record<string, { name: string; role: string }>;
-}
+const snapshotSchema = z.object({
+  refs: z.record(z.string(), z.object({ name: z.string(), role: z.string() })),
+});
 
-const { browserPageId: page } = browser<{ browserPageId: string }>(
+const { browserPageId: page } = browser(
+  z.object({ browserPageId: z.string() }),
   'tab',
   'create',
   '--url',
@@ -23,23 +32,24 @@ const { browserPageId: page } = browser<{ browserPageId: string }>(
 );
 
 function click(name: string) {
-  const snapshot = browser<Snapshot>('snapshot', '--page', page);
+  const snapshot = browser(snapshotSchema, 'snapshot', '--page', page);
   const entry = Object.entries(snapshot.refs).find(
     ([, value]) => value.role === 'button' && value.name === name,
   );
   assert(entry, `Missing button: ${name}`);
-  browser('click', '--page', page, '--element', `@${entry[0]}`);
+  browser(z.unknown(), 'click', '--page', page, '--element', `@${entry[0]}`);
 }
 
 // The crescent header has one button that switches to the other language.
 for (const [language, path, locale] of [
   ['English', '/en/projects', 'en'],
   ['繁體中文', '/projects', 'zh-TW'],
-]) {
+] as const) {
   click(language);
-  browser('wait', '--page', page, '--url', `${origin}${path}`);
-  browser('snapshot', '--page', page);
-  const state = browser<{ result: string }>(
+  browser(z.unknown(), 'wait', '--page', page, '--url', `${origin}${path}`);
+  browser(z.unknown(), 'snapshot', '--page', page);
+  const state = browser(
+    z.object({ result: z.string() }),
     'eval',
     '--page',
     page,
@@ -53,7 +63,8 @@ for (const [language, path, locale] of [
     lang: locale,
     theme: true,
   });
-  const { entries: messages } = browser<{ entries: { text: string }[] }>(
+  const { entries: messages } = browser(
+    z.object({ entries: z.array(z.object({ text: z.string() })) }),
     'console',
     '--page',
     page,
@@ -68,6 +79,6 @@ for (const [language, path, locale] of [
   );
 }
 
-console.log(
+console.info(
   'Checked both language switches, theme initialization, URL parameters, and React script warnings.',
 );

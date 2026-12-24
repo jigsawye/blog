@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest, type NextFetchEvent } from 'next/server
 
 const handleLocale = createI18nMiddleware(i18n);
 
-export default function proxy(request: NextRequest, event: NextFetchEvent) {
+export default async function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
   const hasLocale = i18n.languages.some(
     (lang) => pathname === `/${lang}` || pathname.startsWith(`/${lang}/`),

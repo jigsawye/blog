@@ -1,9 +1,5 @@
-import {
-  applyMdxPreset,
-  defineConfig,
-  defineCollections,
-  frontmatterSchema,
-} from 'fumadocs-mdx/config';
+import { pageSchema } from 'fumadocs-core/source/schema';
+import { applyMdxPreset, defineConfig, defineCollections } from 'fumadocs-mdx/config';
 import jsonSchema from 'fumadocs-mdx/plugins/json-schema';
 import lastModified from 'fumadocs-mdx/plugins/last-modified';
 import { z } from 'zod';
@@ -11,7 +7,8 @@ import { z } from 'zod';
 export const blog = defineCollections({
   type: 'doc',
   dir: 'content/blog',
-  schema: frontmatterSchema.extend({
+  schema: pageSchema.extend({
+    title: z.string(),
     date: z.iso.date().or(z.date()),
   }),
   async: true,

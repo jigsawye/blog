@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import path from 'node:path';
 import { InlineTOC } from 'fumadocs-ui/components/inline-toc';
 import { blog, getPageImage } from '@/lib/source';
 import { createLocalizedMetadata } from '@/lib/metadata';
@@ -19,7 +18,7 @@ export default async function Page(props: { params: Promise<{ lang: Locale; slug
 
   if (!page) notFound();
   const { body: Mdx, toc } = await page.data.load();
-  const date = page.data.date ?? path.basename(page.path, path.extname(page.path));
+  const { date, description } = page.data;
 
   return (
     <PageMotion>
@@ -42,7 +41,7 @@ export default async function Page(props: { params: Promise<{ lang: Locale; slug
             </time>
             <ShareButton url={page.url} shareLabel={text.share} copiedLabel={text.copied} />
           </div>
-          {page.data.description ? <p className={styles.summary}>{page.data.description}</p> : null}
+          {description ? <p className={styles.summary}>{description}</p> : null}
           <div className={`prose ${styles.body}`}>
             <InlineTOC items={toc} />
             <Mdx components={getMDXComponents()} />
@@ -80,6 +79,6 @@ export async function generateMetadata(props: {
 
 export function generateStaticParams({ params }: { params: { lang: string } }): { slug: string }[] {
   return blog.getPages(params.lang).map((page) => ({
-    slug: page.slugs[0],
+    slug: page.slugs.join('/'),
   }));
 }

@@ -44,15 +44,16 @@ for (const [path, cookie, header, expected] of [
   else assert.equal(response.headers.get(header), `http://localhost:3000${expected}`);
 }
 
-assert.deepEqual(Object.keys(messages.en).sort(), Object.keys(messages['zh-TW']).sort());
+assert.deepEqual(Object.keys(messages.en).toSorted(), Object.keys(messages['zh-TW']).toSorted());
 // The About page and the Projects page pair the entries of both languages by position.
 assert.equal(experiences.en.length, experiences['zh-TW'].length);
 for (const [index, experience] of experiences.en.entries()) {
   const translated = experiences['zh-TW'][index];
+  assert(translated, `Missing zh-TW experience: ${experience.company}`);
   assert.equal(experience.categories?.length, translated.categories?.length);
   assert.equal(experience.items?.length, translated.items?.length);
   for (const [categoryIndex, category] of (experience.categories ?? []).entries()) {
-    assert.equal(category.items.length, translated.categories?.[categoryIndex].items.length);
+    assert.equal(category.items.length, translated.categories?.[categoryIndex]?.items.length);
   }
 }
 for (const project of projects) {
@@ -75,8 +76,8 @@ for (const original of originals) {
     'utf8',
   );
   assert.equal(
-    source.match(/^date: (.+)$/m)?.[1],
-    translated.match(/^date: (.+)$/m)?.[1],
+    source.match(/^date: (?<date>.+)$/m)?.groups?.date,
+    translated.match(/^date: (?<date>.+)$/m)?.groups?.date,
     original,
   );
   assert.equal(
@@ -85,16 +86,16 @@ for (const original of originals) {
     original,
   );
   const code = (text: string) =>
-    [...text.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map((match) =>
-      match[1].replace(/\/\/[^\n]*/g, '').trim(),
+    [...text.matchAll(/```[^\n]*\n(?<body>[\s\S]*?)```/g)].map((match) =>
+      match.groups?.body?.replaceAll(/\/\/[^\n]*/g, '').trim(),
     );
   assert.deepEqual(code(source), code(translated), `${original}: code examples changed`);
   const images = (text: string) => text.match(/\/images\/blog\/[^\s)"\]]+/g);
   assert.deepEqual(images(source), images(translated), `${original}: images changed`);
-  const prose = translated.replace(/```[\s\S]*?```/g, '').replace(/https?:\/\/[^\s)]+/g, '');
-  assert(!/[\u3400-\u9fff]/u.test(prose), `${original}: untranslated prose`);
+  const prose = translated.replaceAll(/```[\s\S]*?```/g, '').replaceAll(/https?:\/\/[^\s)]+/g, '');
+  assert(!/[\u3400-\u9FFF]/u.test(prose), `${original}: untranslated prose`);
 }
 
-console.log(
+console.info(
   `Checked locale routing, interface translations, experience entries, project details, and ${originals.length} article translations.`,
 );
