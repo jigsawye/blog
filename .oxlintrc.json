@@ -1,6 +1,6 @@
 {
   "extends": ["./oxlint.refined.json"],
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "nextjs"],
   "ignorePatterns": [
     ".next/**",
