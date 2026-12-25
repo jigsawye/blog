@@ -11,7 +11,7 @@
     "start": "next start",
     "types:check": "fumadocs-mdx && next typegen && bun check --no-script",
     "postinstall": "fumadocs-mdx",
-    "lint": "bun lint --no-script --type-aware --deny-warnings",
+    "lint": "next typegen && bun lint --no-script --type-aware --deny-warnings --report-unused-disable-directives-severity=error",
     "format": "bun fmt --no-script",
     "format:check": "bun fmt --no-script --check"
   },

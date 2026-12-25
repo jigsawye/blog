@@ -52,13 +52,18 @@
     // package.json, and a relative import needs no file extension.
     "moduleResolution": "bundler",
 
-    // The bundler compiles the code, and `tsc` only checks it. Without this, `tsc` would write
-    // compiled files next to your source.
+    // Next.js compiles the code, and `tsc` only checks it. Without this, `tsc` would write compiled
+    // files next to your source.
     "noEmit": true,
 
     // A `case` with code in it must end with `break` or `return`. Otherwise it runs straight into
     // the next `case`. A forgotten `break` is a common bug and hard to spot when reading.
     "noFallthroughCasesInSwitch": true,
+
+    // A parameter or variable whose type TypeScript cannot work out is an error. Without it,
+    // `function total(items)` compiles with `items` as `any`, and every mistake made with it goes
+    // unreported.
+    "noImplicitAny": true,
 
     // A method that overrides one from the base class must say `override`. If the base method is
     // later renamed or removed, the subclass stops compiling, where it would otherwise keep a
@@ -69,6 +74,10 @@
     // Every path through a function must end in a `return`. This catches the branch where you
     // forgot one, which would otherwise return `undefined` without telling you.
     "noImplicitReturns": true,
+
+    // Using `this` where its type is not known is an error. It usually happens in a `function`
+    // inside a method, where `this` is no longer the object you meant and reading from it crashes.
+    "noImplicitThis": true,
 
     // With this on, a property that comes from an index signature must be written `env["HOME"]`,
     // not `env.HOME`. It is off because that is a lot of rewriting for very little:
@@ -90,11 +99,34 @@
     // path compiles and the code you meant to load never runs.
     "noUncheckedSideEffectImports": true,
 
-    // Turns on the whole set of strict checks: `strictNullChecks`, `noImplicitAny`,
-    // `strictFunctionTypes` and the rest. Without it, `null` and `undefined` are accepted by every
-    // type and a parameter with no type becomes `any`, so the types protect very little. Strict
-    // checks added in later TypeScript versions are turned on automatically.
+    // Turns on the whole set of strict checks, also those that later TypeScript versions add. Most
+    // of them are set by name here as well, because a config you extend can turn one of them off,
+    // and `strict` alone does not turn it back on. `@electron-toolkit/tsconfig`, for example, sets
+    // `noImplicitAny` to `false`.
     "strict": true,
+
+    // The arguments given to `bind`, `call` and `apply` are checked against the function. Without
+    // it, all three accept anything and return `any`.
+    "strictBindCallApply": true,
+
+    // The iterator of an array, `Map` or `Set` gives `undefined` once it has run out, and its type
+    // says so. (TS 5.6+) Without it, `map.keys().next().value` is `any`, so nothing makes you handle
+    // the empty map.
+    "strictBuiltinIteratorReturn": true,
+
+    // A function that only handles some of the values it may be given is not accepted. Without it, a
+    // callback that takes a `Dog` can be passed where any `Animal` may arrive, and crashes on a cat.
+    "strictFunctionTypes": true,
+
+    // `null` and `undefined` are types of their own, so a value that may be missing must be checked
+    // before it is used. Without it, every type accepts both, and `users.find(isAdmin).name`
+    // compiles and then crashes when nobody matches.
+    "strictNullChecks": true,
+
+    // The value in `catch (error)` is `unknown`, because code can throw anything, a string included.
+    // Without it, it is `any`, and `error.message` compiles and is `undefined` for a value that is
+    // not an `Error`.
+    "useUnknownInCatchVariables": true,
 
     // Imports and exports are kept exactly as you wrote them. A type-only import must say `import
     // type`, and anything without `type` always stays in the output. Otherwise TypeScript guesses
