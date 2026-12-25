@@ -621,16 +621,14 @@
     "eslint/no-unused-vars": "error",
 
     // Reading a `let`, `const` or class before its declaration throws if that line runs first. A
-    // hoisted function works, but the code reads backwards. A variable that is only read inside a
-    // function is exempt, because the function runs later, so styles or constants may stand at the
-    // end of a file, as is common in React Native. Type references are exempt because types have no
-    // order at runtime.
+    // hoisted function works, but the code reads backwards. Type references are exempt because
+    // types have no order at runtime.
     "eslint/no-use-before-define": [
       "error",
       {
         "functions": true,
         "classes": true,
-        "variables": false,
+        "variables": true,
         "ignoreTypeReferences": true,
         "allowNamedExports": false
       }
