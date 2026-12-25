@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
   "options": {
     // A disable comment that no longer hides any error is itself an error. Left in place, an old
     // `oxlint-disable` keeps sitting on that line and hides the next real problem that appears
