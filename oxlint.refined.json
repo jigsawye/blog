@@ -1,5 +1,4 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
   "options": {
     // A disable comment that no longer hides any error is itself an error. Left in place, an old
     // `oxlint-disable` keeps sitting on that line and hides the next real problem that appears
@@ -621,14 +620,16 @@
     "eslint/no-unused-vars": "error",
 
     // Reading a `let`, `const` or class before its declaration throws if that line runs first. A
-    // hoisted function works, but the code reads backwards. Type references are exempt because
-    // types have no order at runtime.
+    // hoisted function works, but the code reads backwards. A variable that is only read inside a
+    // function is exempt, because the function runs later, so styles or constants may stand at the
+    // end of a file, as is common in React Native. Type references are exempt because types have no
+    // order at runtime.
     "eslint/no-use-before-define": [
       "error",
       {
         "functions": true,
         "classes": true,
-        "variables": true,
+        "variables": false,
         "ignoreTypeReferences": true,
         "allowNamedExports": false
       }
@@ -981,9 +982,10 @@
     // technology. A role or an ARIA attribute on them does nothing.
     "jsx-a11y/aria-unsupported-elements": "error",
 
-    // An invalid `autocomplete` value stops browsers and password managers from filling in the
-    // field.
-    "jsx-a11y/autocomplete-valid": "error",
+    // Off because it reports valid values that sign-up forms need, such as `given-name`,
+    // `family-name` and `work email` (https://github.com/oxc-project/oxc/issues/28048). Taking them
+    // out stops browsers and password managers from filling in the field.
+    "jsx-a11y/autocomplete-valid": "off",
 
     // If an element has a click handler but no keyboard handler, someone who does not use a mouse
     // cannot trigger it.
@@ -1694,7 +1696,7 @@
 
     // Off because it reports a dependency that "may be modified later" on code that follows the
     // Rules of React, and the only way out is a disable comment
-    // (https://github.com/oxc-project/oxc/issues/29985). A dependency list that does not match the
+    // (https://github.com/react/compiler/issues/34). A dependency list that does not match the
     // code is reported by react/exhaustive-deps.
     "react/preserve-manual-memoization": "off",
 
@@ -2057,10 +2059,6 @@
     // arguments it gets, or what it returns. JavaScript files are left out, because they have no
     // place to write the type.
     "typescript/no-unsafe-call": "error",
-
-    // Off because it reports a plain object used where a class instance is expected. Structural
-    // typing allows that on purpose, and test doubles and object literals depend on it.
-    "typescript/no-unsafe-class-instance-assignment": "off",
 
     // An interface and a class with the same name are merged. TypeScript then assumes the
     // interface's members exist on instances, even though the class never initializes them.
