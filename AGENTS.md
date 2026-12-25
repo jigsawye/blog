@@ -19,7 +19,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Checks in this project
 
 - Run the linter and the type check as `bun run lint` and `bun run types:check`. Both generate the types they need first, which `bun lint` and `tsc --noEmit` on their own do not.
-- Do not run `bun lint --fix`: some of its fixes change what the code does. Run `npx refined-typescript@latest fix`, which applies only the safe ones and lists the rest.
+- Do not run `bun lint --fix`: some of its fixes change what the code does. Run `bunx refined-typescript@latest fix`, which applies only the safe ones and lists the rest.
 
 <!-- BEGIN:refined-typescript -->
 
